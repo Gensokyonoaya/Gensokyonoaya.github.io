@@ -1,0 +1,40 @@
+/* 占位样式：视觉方案（复古杂志风 + 异质元素 + 创新布局）留到最后一轮统一设计。 */
+:root {
+  color-scheme: light dark;
+  --measure: 42rem;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+  max-width: var(--measure);
+  font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  line-height: 1.75;
+}
+
+header.site-nav ul,
+ul.tags,
+nav.toc ul {
+  list-style: none;
+  padding: 0;
+}
+
+header.site-nav ul { display: flex; flex-wrap: wrap; gap: 1rem; }
+
+ul.tags { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+nav.toc { border-inline-start: 2px solid currentColor; padding-inline-start: 1rem; }
+nav.toc li.d3 { padding-inline-start: 1rem; }
+
+.post-list { list-style: none; padding: 0; }
+.post-list li { margin-block: 1.5rem; }
+
+.meta { opacity: .75; font-size: .9rem; }
+
+pre { overflow-x: auto; padding: 1rem; }
+
+footer.site-footer { margin-top: 4rem; opacity: .75; font-size: .9rem; }

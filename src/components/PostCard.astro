@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { readingTime } from '../utils/reading-time';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const { minutes } = readingTime(post.body ?? '');
+const href = '/blog/' + post.id + '/';
+---
+<li>
+  <article>
+    <h2><a href={href}>{post.data.title}</a></h2>
+    <p class="meta">
+      <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toLocaleDateString('zh-CN')}</time>
+      <span> · 约 {minutes} 分钟</span>
+      {post.data.category && <span> · {post.data.category}</span>}
+    </p>
+    {post.data.description && <p>{post.data.description}</p>}
+  </article>
+</li>

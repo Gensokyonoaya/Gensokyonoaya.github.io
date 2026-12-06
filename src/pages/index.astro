@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../consts';
+---
+<BaseLayout>
+  <h1>{SITE.title}</h1>
+  <p>{SITE.description}</p>
+  <p>
+    <a href="/blog/">进入博客</a> · <a href="/about/">关于</a>
+  </p>
+</BaseLayout>

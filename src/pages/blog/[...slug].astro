@@ -1,0 +1,53 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TOC from '../../components/TOC.astro';
+import Giscus from '../../components/Giscus.astro';
+import { readingTime } from '../../utils/reading-time';
+import { RESERVED_SLUGS } from '../../consts';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => (import.meta.env.PROD ? !data.draft : true));
+  for (const post of posts) {
+    const first = post.id.split('/')[0];
+    if ((RESERVED_SLUGS as readonly string[]).includes(first)) {
+      throw new Error('文章 slug 不能用保留字 "' + first + '"（与 /blog/ 下的功能页冲突）：' + post.id);
+    }
+  }
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const { minutes } = readingTime(post.body ?? '');
+---
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <article>
+    <header>
+      <h1 data-pagefind-meta="title">{post.data.title}</h1>
+      <p class="meta">
+        <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toLocaleDateString('zh-CN')}</time>
+        {post.data.updatedDate && (
+          <span> · 更新于 {post.data.updatedDate.toLocaleDateString('zh-CN')}</span>
+        )}
+        <span> · 约 {minutes} 分钟</span>
+        {post.data.category && (
+          <span> · <a href={'/blog/categories/' + encodeURIComponent(post.data.category) + '/'}>{post.data.category}</a></span>
+        )}
+      </p>
+      {post.data.tags.length > 0 && (
+        <ul class="tags">
+          {post.data.tags.map((tag) => (
+            <li><a href={'/blog/tags/' + encodeURIComponent(tag) + '/'}>{tag}</a></li>
+          ))}
+        </ul>
+      )}
+    </header>
+    {post.data.toc && <TOC headings={headings} />}
+    {/* data-pagefind-body：只有正文进搜索索引；站内出现这个属性后，没有它的页面整体不索引 */}
+    <div class="prose" data-pagefind-body>
+      <Content />
+    </div>
+  </article>
+  <Giscus />
+</BaseLayout>

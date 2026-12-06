@@ -1,0 +1,62 @@
+---
+import '../styles/global.css';
+import 'katex/dist/katex.min.css';
+import Analytics51la from '../components/Analytics51la.astro';
+import { SITE } from '../consts';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+const pageTitle = title ? title + ' · ' + SITE.title : SITE.title;
+const pageDesc = description ?? SITE.description;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url);
+
+const nav = [
+  { href: '/', label: '首页' },
+  { href: '/blog/', label: '博客' },
+  { href: '/blog/archives/', label: '归档' },
+  { href: '/blog/tags/', label: '标签' },
+  { href: '/blog/categories/', label: '分类' },
+  { href: '/blog/search/', label: '搜索' },
+  { href: '/about/', label: '关于' },
+];
+---
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDesc} />
+    <meta property="og:url" content={canonical} />
+    {import.meta.env.PROD && <Analytics51la />}
+  </head>
+  <body>
+    <header class="site-nav">
+      <nav aria-label="主导航">
+        <ul>
+          {nav.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>
+        <a href="/rss.xml">RSS</a> · <a href="/sitemap-index.xml">站点地图</a>
+      </p>
+    </footer>
+  </body>
+</html>

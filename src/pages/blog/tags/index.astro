@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const posts = await getCollection('blog', ({ data }) => (import.meta.env.PROD ? !data.draft : true));
+const counts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+}
+const tags = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+---
+<BaseLayout title="标签">
+  <h1>标签</h1>
+  <ul class="tags">
+    {tags.map(([tag, count]) => (
+      <li><a href={'/blog/tags/' + encodeURIComponent(tag) + '/'}>{tag}（{count}）</a></li>
+    ))}
+  </ul>
+</BaseLayout>

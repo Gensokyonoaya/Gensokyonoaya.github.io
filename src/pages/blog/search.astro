@@ -1,0 +1,9 @@
+---
+import Search from 'astro-pagefind/components/Search.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="搜索">
+  <h1>搜索</h1>
+  <p class="meta">索引在构建时生成；开发模式下需要先跑一次 npm run build 才能搜到内容。</p>
+  <Search />
+</BaseLayout>

@@ -1,0 +1,28 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+{
+  items.length > 0 && (
+    <nav class="toc" aria-label="目录">
+      <h2>目录</h2>
+      <ul>
+        {items.map((h) => (
+          <li class={h.depth === 2 ? 'd2' : 'd3'}>
+            <a href={'#' + h.slug}>{h.text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
