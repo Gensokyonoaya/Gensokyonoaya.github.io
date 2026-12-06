@@ -1,15 +1,16 @@
 ---
 import '../styles/global.css';
-import 'katex/dist/katex.min.css';
 import Analytics51la from '../components/Analytics51la.astro';
 import { SITE } from '../consts';
 
 interface Props {
   title?: string;
   description?: string;
+  // 只有文章页设 true：其余页面整页排除在搜索索引之外
+  searchable?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, searchable = false } = Astro.props;
 const pageTitle = title ? title + ' · ' + SITE.title : SITE.title;
 const pageDesc = description ?? SITE.description;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url);
@@ -40,7 +41,7 @@ const nav = [
     <meta property="og:url" content={canonical} />
     {import.meta.env.PROD && <Analytics51la />}
   </head>
-  <body>
+  <body data-pagefind-ignore={searchable ? undefined : ''}>
     <header class="site-nav">
       <nav aria-label="主导航">
         <ul>

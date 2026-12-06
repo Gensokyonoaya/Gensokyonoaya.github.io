@@ -2,10 +2,12 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PostCard from '../../../components/PostCard.astro';
+import { assertSafeTaxonomy } from '../../../utils/taxonomy';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => (import.meta.env.PROD ? !data.draft : true));
   const categories = [...new Set(posts.map((post) => post.data.category).filter((c): c is string => Boolean(c)))];
+  for (const category of categories) assertSafeTaxonomy('分类', category);
   return categories.map((category) => ({
     params: { category },
     props: { posts: posts.filter((post) => post.data.category === category) },

@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import 'katex/dist/katex.min.css';
 import TOC from '../../components/TOC.astro';
 import Giscus from '../../components/Giscus.astro';
 import { readingTime } from '../../utils/reading-time';
@@ -21,7 +22,7 @@ const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const { minutes } = readingTime(post.body ?? '');
 ---
-<BaseLayout title={post.data.title} description={post.data.description}>
+<BaseLayout title={post.data.title} description={post.data.description} searchable>
   <article>
     <header>
       <h1 data-pagefind-meta="title">{post.data.title}</h1>
