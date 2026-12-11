@@ -1,0 +1,83 @@
+/* 索书号 / 借书卡导航 */
+
+.site-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  padding-block: 1rem 0.75rem;
+  border-bottom: var(--rule, 1px) solid var(--ink-soft);
+}
+
+.nav-brand {
+  font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.site-nav nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.25rem 0.375rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.callno-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  min-height: 44px;
+  padding: 0.5rem;
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0 1px;
+  transition: background-size 180ms ease-out;
+}
+
+.callno-item:hover { background-size: 100% 1px; }
+
+.callno {
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+}
+
+.callno-label { font-size: 0.9375rem; }
+
+/* 当前页：一张"已借出"的借书卡 */
+.callno-item[aria-current='page'] {
+  border: 1px solid var(--ink);
+  background-color: var(--paper-core);
+  background-image: none;
+}
+
+.loan-stamp {
+  display: none;
+  margin-left: 0.25rem;
+  padding: 0.0625rem 0.25rem;
+  border: 1px solid var(--seal);
+  border-radius: 2px;
+  color: var(--seal);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  transform: rotate(-2deg);
+}
+
+.callno-item[aria-current='page'] .loan-stamp { display: inline-block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .callno-item { transition: none; }
+}
+
+@media (max-width: 767px) {
+  .site-nav { gap: 0.5rem 1rem; }
+  .callno-item { padding: 0.5rem; }
+}

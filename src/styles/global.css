@@ -1,7 +1,30 @@
-/* 占位样式：视觉方案（复古杂志风 + 异质元素 + 创新布局）留到最后一轮统一设计。 */
+@import './fonts.css';
+
+/* 纸面四层（页面底 → 卷面 → 装裱区 → 画心）与墨色；深色模式整体反转 */
 :root {
   color-scheme: light dark;
+  --paper: #f7f3ea;
+  --paper-sheet: #fbf8f1;
+  --paper-mount: #f0ebde;
+  --paper-core: #fffdf8;
+  --ink: #1c1a17;
+  --ink-muted: #5f584e;
+  --seal: #b3261e;
+  --ink-soft: color-mix(in srgb, var(--ink) 35%, transparent);
+  --ink-faint: color-mix(in srgb, var(--ink) 12%, transparent);
   --measure: 42rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #16140f;
+    --paper-sheet: #1c1a14;
+    --paper-mount: #12100c;
+    --paper-core: #23201a;
+    --ink: #ece6d8;
+    --ink-muted: #a79f90;
+    --seal: #e2675c;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -12,18 +35,51 @@ body {
   margin: 0 auto;
   padding: 2rem 1rem 4rem;
   max-width: var(--measure);
-  font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'LXGW WenKai', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   line-height: 1.75;
 }
 
-header.site-nav ul,
+/* 文章页：卷轴比常规版心宽（要容纳皮革边与花边留白），导航、评论与页脚仍按常规版心居中 */
+body.wide { max-width: 56rem; }
+
+body.wide > .site-nav,
+body.wide > .site-footer,
+body.wide > main > .giscus {
+  max-width: 42rem;
+  margin-inline: auto;
+}
+
+@media (max-width: 767px) {
+  body.wide { padding-inline: 0.5rem; }
+}
+
+a { color: inherit; text-underline-offset: 0.2em; }
+
+:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10;
+  padding: 0.5rem 0.75rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--seal);
+}
+
+.skip-link:focus { left: 0.5rem; top: 0.5rem; }
+
 ul.tags,
 nav.toc ul {
   list-style: none;
   padding: 0;
 }
-
-header.site-nav ul { display: flex; flex-wrap: wrap; gap: 1rem; }
 
 ul.tags { display: flex; flex-wrap: wrap; gap: .5rem; }
 
@@ -33,8 +89,8 @@ nav.toc li.d3 { padding-inline-start: 1rem; }
 .post-list { list-style: none; padding: 0; }
 .post-list li { margin-block: 1.5rem; }
 
-.meta { opacity: .75; font-size: .9rem; }
+.meta { color: var(--ink-muted); font-size: .9rem; }
 
 pre { overflow-x: auto; padding: 1rem; }
 
-footer.site-footer { margin-top: 4rem; opacity: .75; font-size: .9rem; }
+footer.site-footer { margin-top: 4rem; color: var(--ink-muted); font-size: .9rem; }

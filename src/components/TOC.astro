@@ -14,8 +14,8 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 {
   items.length > 0 && (
-    <nav class="toc" aria-label="目录">
-      <h2>目录</h2>
+    <nav class="baomei" aria-label="目录">
+      <span class="baomei-label">目录</span>
       <ul>
         {items.map((h) => (
           <li class={h.depth === 2 ? 'd2' : 'd3'}>

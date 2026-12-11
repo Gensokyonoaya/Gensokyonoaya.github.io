@@ -2,10 +2,14 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import 'katex/dist/katex.min.css';
+import '../../styles/scroll.css';
 import TOC from '../../components/TOC.astro';
+import Ornament from '../../components/Ornament.astro';
+import ScrollRoll from '../../components/ScrollRoll.astro';
 import Giscus from '../../components/Giscus.astro';
 import { readingTime } from '../../utils/reading-time';
-import { RESERVED_SLUGS } from '../../consts';
+import { SPRIG } from '../../generated/ornaments';
+import { RESERVED_SLUGS, SITE } from '../../consts';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => (import.meta.env.PROD ? !data.draft : true));
@@ -20,35 +24,114 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
-const { minutes } = readingTime(post.body ?? '');
+const { minutes, words } = readingTime(post.body ?? '');
+const base = Astro.site ?? new URL(SITE.url);
+const canonical = new URL('/blog/' + post.id + '/', base);
+
+const pubDateText = post.data.pubDate.toLocaleDateString('zh-CN');
+const issue =
+  'No. ' +
+  post.data.pubDate.getFullYear() +
+  '.' +
+  String(post.data.pubDate.getMonth() + 1).padStart(2, '0') +
+  '.' +
+  String(post.data.pubDate.getDate()).padStart(2, '0');
+const categoryHref = post.data.category ? '/blog/categories/' + encodeURIComponent(post.data.category) + '/' : '';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.pubDate.toISOString(),
+  dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+  author: { '@type': 'Person', name: SITE.author },
+  mainEntityOfPage: canonical.toString(),
+  keywords: post.data.tags.join(', '),
+  articleSection: post.data.category,
+};
 ---
-<BaseLayout title={post.data.title} description={post.data.description} searchable>
-  <article>
-    <header>
-      <h1 data-pagefind-meta="title">{post.data.title}</h1>
-      <p class="meta">
-        <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toLocaleDateString('zh-CN')}</time>
-        {post.data.updatedDate && (
-          <span> · 更新于 {post.data.updatedDate.toLocaleDateString('zh-CN')}</span>
-        )}
-        <span> · 约 {minutes} 分钟</span>
-        {post.data.category && (
-          <span> · <a href={'/blog/categories/' + encodeURIComponent(post.data.category) + '/'}>{post.data.category}</a></span>
-        )}
-      </p>
-      {post.data.tags.length > 0 && (
-        <ul class="tags">
-          {post.data.tags.map((tag) => (
-            <li><a href={'/blog/tags/' + encodeURIComponent(tag) + '/'}>{tag}</a></li>
-          ))}
-        </ul>
-      )}
-    </header>
-    {post.data.toc && <TOC headings={headings} />}
-    {/* data-pagefind-body：只有正文进搜索索引；站内出现这个属性后，没有它的页面整体不索引 */}
-    <div class="prose" data-pagefind-body>
-      <Content />
+<BaseLayout title={post.data.title} description={post.data.description} searchable wide>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+  <article class="scroll">
+    <ScrollRoll variant="top" />
+
+    <div class="leather-wrap">
+      <div class="leather">
+        <div class="parchment-wrap">
+          <div class="parchment">
+            <header class="yinshou">
+              <div class="baotou">
+                <p class="baotou-name">{SITE.paper}</p>
+                <p class="baotou-meta">
+                  <span>{SITE.author}</span>
+                  <span>{pubDateText}</span>
+                  <span>{issue}</span>
+                  <span>非卖品</span>
+                </p>
+              </div>
+              {post.data.description && (
+                <p class="baoer" data-pagefind-meta="description">{post.data.description}</p>
+              )}
+              <svg class="fleuron" viewBox="0 0 120 28" aria-hidden="true" focusable="false" set:html={SPRIG} />
+              {post.data.category && (
+                <p class="meiti">
+                  <a href={categoryHref} data-pagefind-meta="category">{post.data.category}</a>
+                </p>
+              )}
+              <h1 class="zhuti" data-pagefind-meta="title">{post.data.title}</h1>
+              <p class="diantou">
+                <span>{SITE.dateline}</span>
+                <span>{pubDateText}</span>
+                <span>记录者 {SITE.author}</span>
+              </p>
+              {post.data.toc && <TOC headings={headings} />}
+            </header>
+
+            {/* data-pagefind-body：只有正文进搜索索引；站内出现这个属性后，没有它的页面整体不索引 */}
+            <div class="banxin">
+              <Ornament />
+              <div class="banxin-text prose" data-pagefind-body>
+                <Content />
+              </div>
+            </div>
+
+            <footer class="tuowei">
+              <div class="dixian">
+                {post.data.updatedDate && (
+                  <span>更新于 {post.data.updatedDate.toLocaleDateString('zh-CN')}</span>
+                )}
+                <span>约 {minutes} 分钟</span>
+                <span>{words} 字</span>
+                <span>LXGW WenKai</span>
+              </div>
+
+              <div class="qianyin" aria-hidden="true">{SITE.seal}</div>
+
+              <nav class="qishi" aria-label="分类与标签">
+                <span class="qishi-label">启事</span>
+                {post.data.category && <a href={categoryHref}>{post.data.category}</a>}
+                {post.data.tags.length > 0 && (
+                  <ul>
+                    {post.data.tags.map((tag) => (
+                      <li data-pagefind-filter="tag">
+                        <a href={'/blog/tags/' + encodeURIComponent(tag) + '/'}>{tag}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </nav>
+            </footer>
+          </div>
+        </div>
+
+        <div class="stitch" aria-hidden="true"><i class="t"></i><i class="r"></i><i class="b"></i><i class="l"></i></div>
+      </div>
     </div>
+
+    <ScrollRoll variant="bottom" />
   </article>
   <Giscus />
 </BaseLayout>

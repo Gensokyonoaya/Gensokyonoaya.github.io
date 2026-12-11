@@ -1,9 +1,31 @@
 ---
-import Search from 'astro-pagefind/components/Search.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import '@pagefind/component-ui/css/pagefind-component-ui.css';
+
+const bundlePath = import.meta.env.BASE_URL + 'pagefind/';
 ---
 <BaseLayout title="搜索">
   <h1>搜索</h1>
   <p class="meta">索引在构建时生成；开发模式下需要先跑一次 npm run build 才能搜到内容。</p>
-  <Search />
+  <button class="search-trigger" type="button" aria-expanded="false" aria-controls="search-box">打开搜索</button>
+  <div id="search-box" hidden>
+    <pagefind-config bundle-path={bundlePath}></pagefind-config>
+    <pagefind-searchbox></pagefind-searchbox>
+  </div>
+  <script>
+    // Pagefind 的组件 UI 约 160 KB，改为点击后再加载，搜索页首屏不必等它。
+    const trigger = document.querySelector<HTMLButtonElement>('.search-trigger');
+    const box = document.getElementById('search-box');
+    trigger?.addEventListener(
+      'click',
+      async () => {
+        trigger.setAttribute('aria-expanded', 'true');
+        trigger.hidden = true;
+        if (box) box.hidden = false;
+        await import('@pagefind/component-ui');
+        (box?.querySelector('pagefind-searchbox') as HTMLElement | null)?.focus?.();
+      },
+      { once: true },
+    );
+  </script>
 </BaseLayout>

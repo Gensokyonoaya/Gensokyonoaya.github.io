@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/nav.css';
 import Analytics51la from '../components/Analytics51la.astro';
 import { SITE } from '../consts';
 
@@ -8,22 +9,33 @@ interface Props {
   description?: string;
   // 只有文章页设 true：其余页面整页排除在搜索索引之外
   searchable?: boolean;
+  // 文章页的卷轴比常规版心宽（要容纳卷边与花边留白）
+  wide?: boolean;
+  ogImage?: string;
 }
 
-const { title, description, searchable = false } = Astro.props;
+const { title, description, searchable = false, wide = false, ogImage = SITE.ogImage } = Astro.props;
 const pageTitle = title ? title + ' · ' + SITE.title : SITE.title;
 const pageDesc = description ?? SITE.description;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url);
+const base = Astro.site ?? new URL(SITE.url);
+const canonical = new URL(Astro.url.pathname, base);
+const ogImageUrl = new URL(ogImage, base);
 
 const nav = [
-  { href: '/', label: '首页' },
-  { href: '/blog/', label: '博客' },
-  { href: '/blog/archives/', label: '归档' },
-  { href: '/blog/tags/', label: '标签' },
-  { href: '/blog/categories/', label: '分类' },
-  { href: '/blog/search/', label: '搜索' },
-  { href: '/about/', label: '关于' },
+  { href: '/', label: '首页', callno: 'Z 0' },
+  { href: '/blog/', label: '博客', callno: 'I 2' },
+  { href: '/blog/archives/', label: '归档', callno: 'K 1' },
+  { href: '/blog/tags/', label: '标签', callno: 'G 3' },
+  { href: '/blog/categories/', label: '分类', callno: 'G 1' },
+  { href: '/blog/search/', label: '搜索', callno: 'TP 3' },
+  { href: '/about/', label: '关于', callno: 'B 0' },
 ];
+
+// 当前页：取最长匹配的 href，避免 /blog/archives/ 被判成"博客"
+const path = Astro.url.pathname;
+const current = nav
+  .filter((item) => path === item.href || (item.href !== '/' && path.startsWith(item.href)))
+  .sort((a, b) => b.href.length - a.href.length)[0];
 ---
 <!doctype html>
 <html lang={SITE.lang}>
@@ -36,22 +48,39 @@ const nav = [
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:locale" content="zh_CN" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDesc} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
     {import.meta.env.PROD && <Analytics51la />}
   </head>
-  <body data-pagefind-ignore={searchable ? undefined : ''}>
+  <body class={wide ? 'wide' : undefined} data-pagefind-ignore={searchable ? undefined : ''}>
+    <a class="skip-link" href="#main">跳到正文</a>
     <header class="site-nav">
+      <a class="nav-brand" href="/">{SITE.paper}</a>
       <nav aria-label="主导航">
         <ul>
           {nav.map((item) => (
-            <li><a href={item.href}>{item.label}</a></li>
+            <li>
+              <a
+                class="callno-item"
+                href={item.href}
+                aria-current={item === current ? 'page' : undefined}
+              >
+                <span class="callno">{item.callno}</span>
+                <span class="callno-label">{item.label}</span>
+                <span class="loan-stamp" aria-hidden="true">已借出</span>
+              </a>
+            </li>
           ))}
         </ul>
       </nav>
     </header>
-    <main>
+    <main id="main">
       <slot />
     </main>
     <footer class="site-footer">

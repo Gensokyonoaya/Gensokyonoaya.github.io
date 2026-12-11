@@ -1,0 +1,17 @@
+---
+// 卷轴的一道卷：天杆（细）或地杆（厚，即尚未展开的部分）。
+// 天杆露出皮革内侧；地杆露出皮革外侧，并在左端露出卷口（螺旋截面，中心是木杆）。没有轴头。
+// 粗细由 CSS 变量 --d 决定（天杆 --roll-top，地杆 --roll-d）。
+import { ROLL_END } from '../generated/ornaments';
+
+interface Props {
+  variant: 'top' | 'bottom';
+}
+
+const { variant } = Astro.props;
+---
+
+<div class={'roll roll-' + variant} aria-hidden="true">
+  <div class="roll-body"></div>
+  {variant === 'bottom' && <i class="roll-cap"><svg viewBox="0 0 20 100" focusable="false" set:html={ROLL_END} /></i>}
+</div>

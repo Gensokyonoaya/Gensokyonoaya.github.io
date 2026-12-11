@@ -1,8 +1,13 @@
 ---
 // 51LA V6 统计代码（来自 51.la 后台）。只在生产构建注入，避免开发访问污染数据。
 // hashMode: 本站是多页应用（MPA），不是 hash 路由的单页应用，所以关闭。
+// defer: 避免同步脚本阻塞 HTML 解析。defer 脚本在 DOMContentLoaded 之前执行，
+// 所以初始化放在 DOMContentLoaded 回调里，保证 SDK 已加载。
 ---
-<script is:inline charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
+<script is:inline charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js" defer></script>
 <script is:inline>
-  LA.init({ id: '3S3CRZ3ME8mESV4H', ck: '3S3CRZ3ME8mESV4H', autoTrack: true, hashMode: false });
+  window.addEventListener('DOMContentLoaded', function () {
+    if (typeof LA === 'undefined') return;
+    LA.init({ id: '3S3CRZ3ME8mESV4H', ck: '3S3CRZ3ME8mESV4H', autoTrack: true, hashMode: false });
+  });
 </script>

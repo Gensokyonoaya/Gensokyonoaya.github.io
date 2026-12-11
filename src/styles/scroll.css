@@ -1,0 +1,710 @@
+/* 文章页：纵向卷轴（皮革衬底 + 羊皮纸）+ 报纸零件
+ *
+ * 结构：上面一道细卷（天杆），下面一道厚卷（地杆，即尚未展开的部分），中间是展开的卷面。
+ * 卷面 = 一张皮革 + 一张缝在上面的羊皮纸；羊皮纸卷在里面，所以两道卷的外表面都是皮革。
+ * 皮革有两面：衬底和天杆卷露出内侧（肉面，哑光绒面），地杆卷露出外侧（粒面，荔枝纹加油光）。
+ * 整页一个视角（从左上方看）：只有地杆卷的左端能看到卷口，两道卷各自略微偏转。
+ * 纹理是不透明灰度图，用 background-blend-mode 叠在底色上（羊皮纸：明色 multiply / 暗色 soft-light；
+ * 皮革：soft-light）。纸边条与皮革边缘条是 RGBA。
+ * 地杆卷的粗细只由 --roll-d 决定，为后续"滚动时展开"的动画留出钩子。
+ */
+
+.scroll {
+  --banxin: 32em;
+  --banxin-size: 1.125rem;
+  --leather: 3rem; /* 皮革在羊皮纸左右露出的宽度 */
+  --tiantou: 4.5rem; /* 皮革天头 */
+  --ditou: 2.25rem; /* 皮革地头（天头的一半） */
+  --roll-top: 1.5rem; /* 天杆卷直径 */
+  --roll-d: 5rem; /* 地杆卷直径：未展开的部分；后续动画只改这一个变量 */
+  --roll-cut: 8px; /* 两道卷上缘遮罩的深度 */
+  --leather-edge: 72px; /* 皮革边缘条的深度 */
+  --leather-cut: 24px; /* 皮革边缘遮罩的深度（2× 栅格） */
+  --press: 1; /* 压线强度；窄屏为 0 */
+  --orn: 3rem; /* 画心花边留白 */
+  --side: 3.5rem; /* 羊皮纸边缘到双线框 */
+  --frame-pad: 0.75rem; /* 框线到正文的距离 */
+  --seal-size: 4.5rem;
+
+  --parchment: #f4ebd3; /* 羊皮纸底色（纹理叠上去之前） */
+  --slip: #f8f1de;
+  --leather-inner: #8a6142; /* 皮革内侧（肉面）：衬底与天杆卷 */
+  --leather-outer: #6a4429; /* 皮革外侧（粒面）：地杆卷 */
+  --leather-core: #d6b48a; /* 皮芯：切口与卷口螺旋的亮线 */
+  --edge-blend: normal; /* 皮革边缘条的混合方式 */
+  --thread: #eadfc4; /* 缝线 */
+  --wood: #3b1e17; /* 卷心里的木杆 */
+  --sheen: 0.08;
+  --roll-hl: 1;
+
+  --tex-grain: url('../assets/parchment-grain-light.webp');
+  --tex-cockle: url('../assets/parchment-cockle-light.webp');
+  --tex-stain: url('../assets/parchment-stain-light.webp');
+  --tex-grime-t: url('../assets/parchment-grime-t.webp');
+  --tex-grime-b: url('../assets/parchment-grime-b.webp');
+  --tex-grime-l: url('../assets/parchment-grime-l.webp');
+  --tex-grime-r: url('../assets/parchment-grime-r.webp');
+  --tex-edge-t: url('../assets/parchment-edge-t-light.webp');
+  --tex-edge-b: url('../assets/parchment-edge-b-light.webp');
+  --tex-edge-l: url('../assets/parchment-edge-l-light.webp');
+  --tex-edge-r: url('../assets/parchment-edge-r-light.webp');
+  --tex-blend: multiply;
+  --tex-leather-inner: url('../assets/leather-inner.webp');
+  --tex-leather-outer: url('../assets/leather-outer.webp');
+  --tex-leather-patina: url('../assets/leather-patina.webp');
+  --tex-leather-edge-l: url('../assets/leather-edge-l.webp');
+  --tex-leather-edge-r: url('../assets/leather-edge-r.webp');
+  --tex-leather-core-l: url('../assets/leather-core-l.webp');
+  --tex-leather-core-r: url('../assets/leather-core-r.webp');
+  --tex-roll-seam: url('../assets/roll-seam.webp');
+  --tex-stitch-h: url('../assets/stitch-h.webp');
+  --tex-stitch-v: url('../assets/stitch-v.webp');
+  --mask-t: url('../assets/mask-parchment-t.webp');
+  --mask-b: url('../assets/mask-parchment-b.webp');
+  --mask-l: url('../assets/mask-parchment-l.webp');
+  --mask-r: url('../assets/mask-parchment-r.webp');
+  --mask-leather-l: url('../assets/mask-leather-l.webp');
+  --mask-leather-r: url('../assets/mask-leather-r.webp');
+  --mask-roll-top: url('../assets/mask-roll-top.webp');
+
+  --orn-ink: color-mix(in srgb, var(--ink) 82%, transparent);
+  --orn-leaf: color-mix(in srgb, #c9a24a 55%, transparent);
+  --orn-gold: #b8892f;
+
+  position: relative;
+}
+
+@media (prefers-color-scheme: dark) {
+  .scroll {
+    --parchment: #4e4636;
+    --slip: #5a5140;
+    --ink-muted: #c4bca9; /* 羊皮纸调亮后，小字要跟着提亮才够对比 */
+    --leather-inner: #22160e;
+    --leather-outer: #180e08;
+    --leather-core: #6b5238;
+    --edge-blend: soft-light;
+    --thread: #9c8c68;
+    --wood: #1e100c;
+    --sheen: 0.04;
+    --roll-hl: 0.5;
+
+    --tex-grain: url('../assets/parchment-grain-dark.webp');
+    --tex-cockle: url('../assets/parchment-cockle-dark.webp');
+    --tex-stain: url('../assets/parchment-stain-dark.webp');
+    --tex-edge-t: url('../assets/parchment-edge-t-dark.webp');
+    --tex-edge-b: url('../assets/parchment-edge-b-dark.webp');
+    --tex-edge-l: url('../assets/parchment-edge-l-dark.webp');
+    --tex-edge-r: url('../assets/parchment-edge-r-dark.webp');
+    --tex-blend: soft-light;
+
+    --orn-ink: color-mix(in srgb, var(--ink) 72%, transparent);
+    --orn-leaf: color-mix(in srgb, #d9b45c 42%, transparent);
+    --orn-gold: #cfa24a;
+  }
+}
+
+/* ---------- 皮革衬底（内侧） ---------- */
+/* 投影放在外层：外层的 filter 作用于内层遮罩之后的结果，阴影才跟着起伏的边缘走 */
+.leather-wrap {
+  position: relative;
+  filter: drop-shadow(0 1px 2px rgba(40, 24, 8, 0.4)) drop-shadow(2px 8px 12px rgba(40, 24, 8, 0.26));
+}
+
+.leather {
+  position: relative;
+  padding: var(--tiantou) var(--leather) var(--ditou);
+  background-color: var(--leather-inner);
+  background-image:
+    var(--tex-leather-edge-l), var(--tex-leather-edge-r),
+    var(--tex-leather-core-l), var(--tex-leather-core-r),
+    linear-gradient(90deg, transparent calc(0.9rem - 1px), rgba(20, 10, 4, calc(0.4 * var(--press))) calc(0.9rem - 1px) 0.9rem, rgba(255, 236, 208, calc(0.22 * var(--press) * var(--roll-hl))) 0.9rem calc(0.9rem + 1px), transparent calc(0.9rem + 1px)),
+    linear-gradient(270deg, transparent calc(0.9rem - 2px), rgba(255, 236, 208, calc(0.22 * var(--press) * var(--roll-hl))) calc(0.9rem - 2px) calc(0.9rem - 1px), rgba(20, 10, 4, calc(0.4 * var(--press))) calc(0.9rem - 1px) 0.9rem, transparent 0.9rem),
+    var(--tex-leather-patina), var(--tex-leather-inner);
+  background-position: top left, top right, top left, top right, 0 0, 0 0, 0 0, 0 0;
+  background-size: var(--leather-edge) 512px, var(--leather-edge) 512px, var(--leather-cut) 100%, var(--leather-cut) 100%, 100% 100%, 100% 100%, 512px 512px, 192px 192px;
+  background-repeat: repeat-y, repeat-y, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
+  background-blend-mode: var(--edge-blend), var(--edge-blend), var(--edge-blend), var(--edge-blend), normal, normal, soft-light, soft-light;
+
+  /* 左右两边不是直边：满幅遮罩减去两张撕口遮罩（每张只覆盖自己那一条）。
+     遮罩与切口亮线按皮革的实际高度纵向拉伸，整条边从上到下不重复 */
+  -webkit-mask-image: linear-gradient(#000, #000), var(--mask-leather-l), var(--mask-leather-r);
+  mask-image: linear-gradient(#000, #000), var(--mask-leather-l), var(--mask-leather-r);
+  -webkit-mask-position: 0 0, top left, top right;
+  mask-position: 0 0, top left, top right;
+  -webkit-mask-size: 100% 100%, var(--leather-cut) 100%, var(--leather-cut) 100%;
+  mask-size: 100% 100%, var(--leather-cut) 100%, var(--leather-cut) 100%;
+  -webkit-mask-repeat: no-repeat, no-repeat, no-repeat;
+  mask-repeat: no-repeat, no-repeat, no-repeat;
+  -webkit-mask-composite: source-out, source-over, source-over;
+  mask-composite: subtract, add, add;
+}
+
+/* 地杆卷压在衬底下缘：相接处一条暗缝，往上是一小段柔和的投影 */
+.leather::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: min(calc(var(--roll-d) * 0.2 + 14px), var(--ditou));
+  background: linear-gradient(0deg, rgba(20, 10, 4, 0.5), rgba(20, 10, 4, 0.22) 45%, transparent);
+  pointer-events: none;
+}
+
+/* ---------- 羊皮纸 ---------- */
+/* 投影放在外层：外层的 filter 作用于内层遮罩之后的结果，阴影才跟着毛边轮廓走 */
+.parchment-wrap {
+  position: relative;
+  /* 光从左上来：投影偏向右下，受光的上、左两边不留暗边 */
+  filter: drop-shadow(1px 1px 1px rgba(20, 10, 4, 0.45)) drop-shadow(2px 6px 12px rgba(20, 10, 4, 0.28));
+}
+
+.parchment {
+  position: relative;
+  background-color: var(--parchment);
+  background-image:
+    var(--tex-edge-t), var(--tex-edge-b), var(--tex-edge-l), var(--tex-edge-r),
+    var(--tex-grime-t), var(--tex-grime-b), var(--tex-grime-l), var(--tex-grime-r),
+    linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, var(--sheen)) 50%, transparent 62%),
+    var(--tex-cockle), var(--tex-grain), var(--tex-stain);
+  background-position: top left, bottom left, top left, top right, top left, bottom left, top left, top right, 0 0, 0 0, 0 0, 0 0;
+  background-size: 512px 64px, 512px 64px, 64px 512px, 64px 512px, 512px 64px, 512px 64px, 64px 512px, 64px 512px, 100% 1200px, 1024px 1024px, 256px 256px, 1024px 1024px;
+  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y, repeat-x, repeat-x, repeat-y, repeat-y, repeat-y, repeat, repeat, repeat;
+  background-blend-mode: normal, normal, normal, normal, multiply, multiply, multiply, multiply, normal, var(--tex-blend), var(--tex-blend), var(--tex-blend);
+
+  /* 四边毛边：满幅遮罩减去四张撕口遮罩（每张只覆盖自己那一条）；
+     不支持 mask-composite 时按并集处理，退化为直边 */
+  -webkit-mask-image: linear-gradient(#000, #000), var(--mask-t), var(--mask-b), var(--mask-l), var(--mask-r);
+  mask-image: linear-gradient(#000, #000), var(--mask-t), var(--mask-b), var(--mask-l), var(--mask-r);
+  -webkit-mask-position: 0 0, top left, bottom left, top left, top right;
+  mask-position: 0 0, top left, bottom left, top left, top right;
+  -webkit-mask-size: 100% 100%, 512px 24px, 512px 24px, 24px 512px, 24px 512px;
+  mask-size: 100% 100%, 512px 24px, 512px 24px, 24px 512px, 24px 512px;
+  -webkit-mask-repeat: no-repeat, repeat-x, repeat-x, repeat-y, repeat-y;
+  mask-repeat: no-repeat, repeat-x, repeat-x, repeat-y, repeat-y;
+  -webkit-mask-composite: source-out, source-over, source-over, source-over, source-over;
+  mask-composite: subtract, add, add, add, add;
+}
+
+/* ---------- 缝线：沿羊皮纸四周、距纸边 0.75rem 一圈 ---------- */
+.stitch {
+  position: absolute;
+  inset: calc(var(--tiantou) - 0.75rem - 4px) calc(var(--leather) - 0.75rem - 4px) calc(var(--ditou) - 0.75rem - 4px);
+  pointer-events: none;
+}
+
+.stitch i {
+  position: absolute;
+  background-color: var(--thread);
+}
+
+.stitch .t,
+.stitch .b {
+  left: 0;
+  right: 0;
+  height: 8px;
+  -webkit-mask: var(--tex-stitch-h) 0 0 / 14px 8px repeat-x;
+  mask: var(--tex-stitch-h) 0 0 / 14px 8px repeat-x;
+}
+
+.stitch .t { top: 0; }
+.stitch .b { bottom: 0; }
+
+.stitch .l,
+.stitch .r {
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  -webkit-mask: var(--tex-stitch-v) 0 0 / 8px 14px repeat-y;
+  mask: var(--tex-stitch-v) 0 0 / 8px 14px repeat-y;
+}
+
+.stitch .l { left: 0; }
+.stitch .r { right: 0; }
+
+/* 针脚下的暗影：同一张遮罩，错开 1px */
+.stitch i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 10, 4, 0.45);
+  transform: translate(0.5px, 1px);
+  -webkit-mask: inherit;
+  mask: inherit;
+}
+
+/* ---------- 两道卷 ---------- */
+.roll {
+  position: relative;
+  z-index: 2;
+  height: var(--d);
+}
+
+/* 投影画在未加遮罩的伪元素上（与卷体同几何），卷体只负责遮罩 */
+.roll::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* 天杆：细杆，包着皮革内侧；顺时针偏 0.2°，压住皮革上缘约 3/10 直径 */
+.roll-top {
+  --d: var(--roll-top);
+  margin-bottom: calc(var(--d) * -0.3);
+  transform: rotate(0.2deg);
+}
+
+/* 地杆：厚卷，露出皮革外侧；逆时针偏 0.3°，压住皮革下缘约 1/5 直径 */
+.roll-bottom {
+  --d: var(--roll-d);
+  margin-top: calc(var(--d) * -0.2);
+  transform: rotate(-0.3deg);
+}
+
+.roll-body {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%, 512px 512px, 192px 192px;
+  background-blend-mode: normal, soft-light, soft-light;
+
+  /* 上缘轮廓不整齐：满幅遮罩减去一张起伏瓦片；下缘贴桌面保持平直 */
+  -webkit-mask-image: linear-gradient(#000, #000), var(--mask-roll-top);
+  mask-image: linear-gradient(#000, #000), var(--mask-roll-top);
+  -webkit-mask-position: 0 0, top left;
+  mask-position: 0 0, top left;
+  -webkit-mask-size: 100% 100%, 512px var(--roll-cut);
+  mask-size: 100% 100%, 512px var(--roll-cut);
+  -webkit-mask-repeat: no-repeat, repeat-x;
+  mask-repeat: no-repeat, repeat-x;
+  -webkit-mask-composite: source-out, source-over;
+  mask-composite: subtract, add;
+}
+
+/* 天杆：上缘一道亮边（折过去的皮面受光），下缘与衬底相接处压暗 */
+.roll-top .roll-body {
+  background-color: var(--leather-inner);
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, calc(0.1 * var(--roll-hl))) 0%,
+      rgba(255, 255, 255, calc(0.24 * var(--roll-hl))) 24%,
+      rgba(255, 255, 255, calc(0.06 * var(--roll-hl))) 44%,
+      rgba(0, 0, 0, 0.14) 64%,
+      rgba(0, 0, 0, 0.46) 88%,
+      rgba(0, 0, 0, 0.6) 100%
+    ),
+    var(--tex-leather-patina), var(--tex-leather-inner);
+}
+
+.roll-top::before {
+  box-shadow: 0 2px 3px rgba(20, 10, 4, 0.45), 0 8px 10px rgba(20, 10, 4, 0.22);
+}
+
+/* 地杆：整根圆柱，外表面是皮革外侧，带一条暖色油光、一道窄亮线和外层皮的自由边 */
+.roll-bottom .roll-body {
+  left: calc(var(--d) * 0.1); /* 左端让给卷口 */
+  background-color: var(--leather-outer);
+  background-image:
+    linear-gradient(180deg, transparent 26.5%, rgba(255, 240, 214, calc(0.36 * var(--roll-hl))) 28%, transparent 29.5%),
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.34) 0%,
+      rgba(0, 0, 0, 0.1) 9%,
+      rgba(255, 214, 150, calc(0.16 * var(--roll-hl))) 18%,
+      rgba(255, 214, 150, calc(0.34 * var(--roll-hl))) 26%,
+      rgba(255, 214, 150, calc(0.2 * var(--roll-hl))) 33%,
+      rgba(255, 214, 150, calc(0.06 * var(--roll-hl))) 42%,
+      rgba(0, 0, 0, 0.16) 56%,
+      rgba(0, 0, 0, 0.5) 80%,
+      rgba(0, 0, 0, 0.4) 93%,
+      rgba(0, 0, 0, 0.22) 100%
+    ),
+    var(--tex-roll-seam), var(--tex-leather-patina), var(--tex-leather-outer);
+  background-position: 0 0, 0 0, 0 38%, 0 0, 0 0;
+  background-size: 100% 100%, 100% 100%, 512px 12px, 512px 512px, 192px 192px;
+  background-repeat: no-repeat, no-repeat, repeat-x, repeat, repeat;
+  background-blend-mode: normal, normal, normal, soft-light, soft-light;
+}
+
+.roll-bottom::before {
+  border-radius: calc(var(--d) * 0.1) 0 0 calc(var(--d) * 0.1) / 50% 0 0 50%;
+  box-shadow: 0 -2px 3px rgba(20, 10, 4, 0.3), 0 12px 24px rgba(20, 10, 4, 0.34);
+}
+
+/* 卷口：地杆卷左端的螺旋截面，椭圆外沿与卷面左缘齐平，随直径等比缩放 */
+.roll-cap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--d) * 0.2);
+  height: 100%;
+}
+
+.roll-cap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.roll-cap::after {
+  content: '';
+  position: absolute;
+  inset: 0.7% 3%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, calc(0.16 * var(--roll-hl))), transparent 45%, rgba(0, 0, 0, 0.32));
+  pointer-events: none;
+}
+
+/* ---------- 报纸零件 ---------- */
+
+/* 引首（报头区） */
+.yinshou {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 14rem);
+  column-gap: 1.5rem;
+  row-gap: 0.75rem;
+  align-items: start;
+  padding: 2.25rem 1.25rem 1rem;
+}
+
+/* 眉线：上粗下细的双线 */
+.yinshou::after,
+.tuowei::before {
+  content: '';
+  grid-column: 1 / -1;
+  height: 6px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) top / 100% 2px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) bottom / 100% 1px no-repeat;
+}
+
+.tuowei::before {
+  background:
+    linear-gradient(var(--ink), var(--ink)) top / 100% 1px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) bottom / 100% 2px no-repeat;
+}
+
+.baotou { grid-column: 1; }
+
+.baotou-name {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+}
+
+.baotou-meta {
+  margin: 0.5rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+/* 报耳：贴在报头上的一张纸条，略歪，带一小截纸胶带 */
+.baoer {
+  grid-column: 2;
+  position: relative;
+  margin: 0.5rem 0 0;
+  padding: 0.625rem 0.75rem 0.75rem;
+  background-color: var(--slip);
+  background-image: var(--tex-grain);
+  background-size: 256px 256px;
+  background-blend-mode: var(--tex-blend);
+  box-shadow: 0 1px 1px rgba(40, 28, 10, 0.22), 0 4px 10px rgba(40, 28, 10, 0.1);
+  transform: rotate(-1.2deg);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.baoer::before {
+  content: '';
+  position: absolute;
+  top: -0.5rem;
+  left: 50%;
+  width: 3.5rem;
+  height: 1.125rem;
+  margin-left: -1.75rem;
+  background: rgba(214, 190, 130, 0.6);
+  transform: rotate(-2deg);
+}
+
+/* 报头花饰 */
+.fleuron {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 7.5rem;
+  height: 1.75rem;
+  margin-block: 0.125rem;
+}
+
+.meiti {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+
+.zhuti {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+.diantou {
+  grid-column: 1 / -1;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+/* 报眉（目录） */
+.baomei {
+  grid-column: 1 / -1;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.baomei-label { color: var(--ink-muted); }
+
+.baomei ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.875rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.baomei li.d3 {
+  padding-left: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+/* 画心：正文区，双线框 + 花边 */
+.banxin {
+  position: relative;
+  padding: var(--orn) var(--side);
+  font-size: var(--banxin-size);
+  line-height: 1.85;
+  overflow-wrap: break-word;
+}
+
+.banxin::before {
+  content: '';
+  position: absolute;
+  inset: var(--orn) var(--side);
+  border: 4px double var(--ink);
+  pointer-events: none;
+}
+
+.banxin-text {
+  position: relative;
+  max-width: calc(var(--banxin) + 2 * var(--frame-pad));
+  margin-inline: auto;
+  padding: var(--frame-pad);
+}
+
+.banxin :where(p) {
+  margin-block: 0.5em;
+  text-indent: 2em;
+}
+
+.banxin :where(h1, h2, h3, h4, h5, h6, ul, ol, li, blockquote, pre, table, figure, hr, img, video) {
+  text-indent: 0;
+}
+
+.banxin :where(li) > p { text-indent: 0; }
+
+.banxin :where(img, video, table) { max-width: 100%; }
+
+.banxin :where(pre, code, kbd, samp) {
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+/* 花边：角花贴在框角外侧，藤蔓带铺在上下留白里 */
+.ornament {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.orn-corner {
+  position: absolute;
+  width: var(--orn);
+  height: var(--orn);
+}
+
+.orn-corner.tl { top: 0; left: calc(var(--side) - var(--orn)); }
+.orn-corner.tr { top: 0; right: calc(var(--side) - var(--orn)); }
+.orn-corner.br { bottom: 0; right: calc(var(--side) - var(--orn)); }
+.orn-corner.bl { bottom: 0; left: calc(var(--side) - var(--orn)); }
+
+.orn-band {
+  position: absolute;
+  left: var(--side);
+  right: var(--side);
+  height: 48px;
+  display: flex;
+  justify-content: center;
+  overflow: hidden; /* 浏览器不支持 round() 时，瓦片画满整宽，右收头被裁掉而不是压到角花上 */
+}
+
+.orn-band.top { top: 0; }
+.orn-band.bottom { bottom: 0; transform: rotate(180deg); }
+
+.orn-cap {
+  flex: none;
+  width: 20px;
+  height: 48px;
+}
+
+/* 瓦片数随框宽取整，两端留出的余量由 flex 居中 */
+.orn-tiles {
+  flex: none;
+  width: 100%;
+  height: 48px;
+  max-width: calc(48px * round(down, (100% - 40px) / 48px, 1));
+}
+
+/* 拖尾（报尾区） */
+.tuowei {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1.5rem;
+  row-gap: 1rem;
+  align-items: start;
+  padding: 1.25rem 1.25rem 2.5rem;
+}
+
+.dixian {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+/* 钤印：印泥不匀用遮罩做，薄的地方透出纸色 */
+.qianyin {
+  grid-column: 2;
+  width: var(--seal-size);
+  height: var(--seal-size);
+  display: grid;
+  place-items: center;
+  border: 2.5px solid var(--seal);
+  border-radius: 2px;
+  color: var(--seal);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-2deg);
+  -webkit-mask-image: url('../assets/seal-mask.webp');
+  mask-image: url('../assets/seal-mask.webp');
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+/* 启事栏 */
+.qishi {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.qishi-label { color: var(--ink-muted); }
+
+.qishi ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.giscus { margin-top: 3rem; }
+
+/* 唯一的动效：元信息链接的 hover 下划线展开 */
+.yinshou a,
+.tuowei a {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0 1px;
+  text-decoration: none;
+  transition: background-size 180ms ease-out;
+}
+
+.yinshou a:hover,
+.tuowei a:hover {
+  background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yinshou a,
+  .tuowei a {
+    transition: none;
+  }
+}
+
+/* 窄屏：皮革边与卷收窄，藤蔓带、缝线与压线隐藏，报头区折行 */
+@media (max-width: 767px) {
+  .scroll {
+    --leather: 0.75rem;
+    --tiantou: 2rem;
+    --ditou: 1rem;
+    --roll-top: 1rem;
+    --roll-d: 3rem;
+    --roll-cut: 4px;
+    --leather-edge: 36px;
+    --leather-cut: 12px;
+    --press: 0;
+    --orn: 1rem;
+    --side: 1rem;
+    --frame-pad: 0.125rem;
+    --banxin-size: 1rem;
+    --seal-size: 3.5rem;
+  }
+
+  .banxin::before { border-width: 3px; }
+
+  .orn-band,
+  .stitch { display: none; }
+
+  .yinshou {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block-start: 1.5rem;
+    padding-inline: 0.75rem;
+  }
+
+  .baoer { grid-column: 1; }
+
+  .baotou-name { font-size: 1.625rem; }
+
+  .zhuti { font-size: 1.75rem; }
+
+  .tuowei { padding-inline: 0.75rem; }
+
+  .qianyin { font-size: 1.25rem; }
+}

@@ -1,0 +1,41 @@
+---
+// 画心的花边：双线框四角的卷草角花 + 上下两条藤蔓带。纯装饰，不进搜索索引。
+// 形状由 tools/make-ornaments.mjs 生成；颜色走 CSS 变量，明暗主题自动跟随。
+import { CORNER, VINE_TILE } from '../generated/ornaments';
+---
+
+<div class="ornament" aria-hidden="true">
+  <svg width="0" height="0" style="position:absolute" focusable="false">
+    <defs>
+      <g id="orn-corner" set:html={CORNER} />
+      <g id="orn-tile" set:html={VINE_TILE} />
+    </defs>
+  </svg>
+
+  <svg class="orn-corner tl" viewBox="0 0 48 48" focusable="false"><use href="#orn-corner" /></svg>
+  <svg class="orn-corner tr" viewBox="0 0 48 48" focusable="false"><use href="#orn-corner" transform="rotate(90 24 24)" /></svg>
+  <svg class="orn-corner br" viewBox="0 0 48 48" focusable="false"><use href="#orn-corner" transform="rotate(180 24 24)" /></svg>
+  <svg class="orn-corner bl" viewBox="0 0 48 48" focusable="false"><use href="#orn-corner" transform="rotate(270 24 24)" /></svg>
+
+  <div class="orn-band top">
+    <svg class="orn-cap" viewBox="28 0 20 48" focusable="false"><use href="#orn-tile" /></svg>
+    <svg class="orn-tiles" focusable="false">
+      <defs>
+        <pattern id="orn-vine-top" patternUnits="userSpaceOnUse" width="48" height="48"><use href="#orn-tile" /></pattern>
+      </defs>
+      <rect width="100%" height="48" fill="url(#orn-vine-top)" />
+    </svg>
+    <svg class="orn-cap" viewBox="0 0 20 48" focusable="false"><use href="#orn-tile" /></svg>
+  </div>
+
+  <div class="orn-band bottom">
+    <svg class="orn-cap" viewBox="28 0 20 48" focusable="false"><use href="#orn-tile" /></svg>
+    <svg class="orn-tiles" focusable="false">
+      <defs>
+        <pattern id="orn-vine-bottom" patternUnits="userSpaceOnUse" width="48" height="48"><use href="#orn-tile" /></pattern>
+      </defs>
+      <rect width="100%" height="48" fill="url(#orn-vine-bottom)" />
+    </svg>
+    <svg class="orn-cap" viewBox="0 0 20 48" focusable="false"><use href="#orn-tile" /></svg>
+  </div>
+</div>

@@ -7,10 +7,15 @@ export async function GET(context: { site?: URL }) {
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
   );
 
+  const site = context.site ?? new URL(SITE.url);
+  const self = new URL('/rss.xml', site).toString();
+
   return rss({
     title: SITE.title,
     description: SITE.description,
-    site: context.site ?? SITE.url,
+    site,
+    xmlns: { atom: 'http://www.w3.org/2005/Atom' },
+    customData: `<language>${SITE.lang}</language><atom:link href="${self}" rel="self" type="application/rss+xml" />`,
     items: posts.map((post) => ({
       title: post.data.title,
       pubDate: post.data.pubDate,

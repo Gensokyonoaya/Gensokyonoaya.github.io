@@ -12,6 +12,9 @@ export default defineConfig({
   site: 'https://gensokyonoaya.github.io',
   trailingSlash: 'always',
   build: { format: 'directory' },
+  // 纹理已经是压缩过的 webp，内联成 base64 只会让样式表膨胀三分之一：
+  // 全部输出为独立文件，按需加载、长期缓存
+  vite: { build: { assetsInlineLimit: 0 } },
   integrations: [mdx(), sitemap(), pagefind()],
   markdown: {
     // Astro 7 的写法：处理器工厂挂在 markdown.processor 上，MDX 会继承同一套插件
