@@ -1,30 +1,37 @@
 @import './fonts.css';
 
-/* 纸面四层（页面底 → 卷面 → 装裱区 → 画心）与墨色；深色模式整体反转 */
+/* 深夜环境与纸面墨色。站点只有暗色一套：黑曜底、暗角、顶置光锥、胶片颗粒；
+   直接落在暗处的文字用旧纸灰，落在纸上的文字用焦炭墨色 */
 :root {
-  color-scheme: light dark;
-  --paper: #f7f3ea;
-  --paper-sheet: #fbf8f1;
-  --paper-mount: #f0ebde;
-  --paper-core: #fffdf8;
-  --ink: #1c1a17;
-  --ink-muted: #5f584e;
-  --seal: #b3261e;
-  --ink-soft: color-mix(in srgb, var(--ink) 35%, transparent);
-  --ink-faint: color-mix(in srgb, var(--ink) 12%, transparent);
-  --measure: 42rem;
-}
+  color-scheme: dark;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #16140f;
-    --paper-sheet: #1c1a14;
-    --paper-mount: #12100c;
-    --paper-core: #23201a;
-    --ink: #ece6d8;
-    --ink-muted: #a79f90;
-    --seal: #e2675c;
-  }
+  --obsidian: #08090C;
+
+  --brass: #9E804E; /* 导航编码、暗处链接 */
+  --brass-line: #8C6F42; /* 纸面线框的细线 */
+  --brass-dim: rgba(158, 128, 78, 0.25); /* 黑曜卡片的边框 */
+
+  --text: #CFC5B2;
+  --text-strong: #E9E1CF;
+  --text-muted: #8F8778;
+
+  --cinnabar: #9A2A27;
+
+  --paper-lit: #E0D5BE;
+  --paper-edge: #C8BBA0;
+  --ink: #1B1916;
+  --ink-muted: #5C5447;
+  --ink-soft: rgba(27, 25, 22, 0.35);
+
+  --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', serif;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, Menlo, Consolas, 'Noto Serif SC', 'Songti SC', monospace;
+
+  --measure: 42rem;
+
+  /* 纸纤维：横向细丝（SVG feTurbulence，320px 平铺） */
+  --fiber: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04 1.2' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.23 0 0 0 0 0.16 0 0 0 0 0.08 1.2 0 0 0 -0.45'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3C/svg%3E");
+  /* 胶片颗粒：中灰噪点（SVG feTurbulence，256px 平铺） */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 1.2 1.2 1.2 0 -1.3'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 * { box-sizing: border-box; }
@@ -35,13 +42,37 @@ body {
   margin: 0 auto;
   padding: 2rem 1rem 4rem;
   max-width: var(--measure);
-  background: var(--paper);
-  color: var(--ink);
-  font-family: 'LXGW WenKai', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  line-height: 1.75;
+  background-color: var(--obsidian);
+  background-image: radial-gradient(ellipse 120% 95% at 50% 28%, transparent 0%, rgba(0, 0, 0, 0.4) 58%, rgba(0, 0, 0, 0.82) 100%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font-serif);
+  line-height: 1.8;
 }
 
-/* 文章页：卷轴比常规版心宽（要容纳皮革边与花边留白），导航、评论与页脚仍按常规版心居中 */
+/* 顶置暖钨丝台灯光锥：固定在视口顶部，照着导航与纸页上半部 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100vh;
+  z-index: 999;
+  pointer-events: none;
+  background: radial-gradient(ellipse 68% 42% at 50% 0%, rgba(198, 152, 82, 0.12), rgba(158, 128, 78, 0.03) 55%, transparent 100%);
+}
+
+/* 胶片暗部颗粒 */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  background: var(--grain) 0 0 / 256px 256px;
+  opacity: 0.07;
+}
+
+/* 文章页：剪报比常规版心宽，导航、评论与页脚仍按常规版心居中 */
 body.wide { max-width: 56rem; }
 
 body.wide > .site-nav,
@@ -55,12 +86,14 @@ body.wide > main > .giscus {
   body.wide { padding-inline: 0.5rem; }
 }
 
-a { color: inherit; text-underline-offset: 0.2em; }
+a { color: var(--brass); text-underline-offset: 0.2em; }
 
 :focus-visible {
-  outline: 2px solid var(--seal);
+  outline: 2px solid var(--brass);
   outline-offset: 2px;
 }
+
+::selection { background: rgba(158, 128, 78, 0.4); color: var(--text-strong); }
 
 .skip-link {
   position: absolute;
@@ -68,29 +101,88 @@ a { color: inherit; text-underline-offset: 0.2em; }
   top: 0;
   z-index: 10;
   padding: 0.5rem 0.75rem;
-  background: var(--paper);
-  color: var(--ink);
-  border: 2px solid var(--seal);
+  background: #0E0F13;
+  color: var(--text);
+  border: 1px solid var(--brass);
 }
 
 .skip-link:focus { left: 0.5rem; top: 0.5rem; }
 
+/* ---------- 列表页与单页：文字直接落在暗夜里 ---------- */
+
+main > h1 {
+  margin: 0 0 1.75rem;
+  padding-bottom: 0.875rem;
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
+  color: var(--text-strong);
+  background:
+    linear-gradient(var(--brass-line), var(--brass-line)) bottom / 100% 1.5px no-repeat,
+    linear-gradient(rgba(158, 128, 78, 0.5), rgba(158, 128, 78, 0.5)) left bottom 3px / 100% 0.5px no-repeat;
+}
+
+main section > h2 {
+  margin: 1.75rem 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  color: var(--brass);
+}
+
 ul.tags,
-nav.toc ul {
+nav.toc ul,
+.post-list {
   list-style: none;
   padding: 0;
 }
 
-ul.tags { display: flex; flex-wrap: wrap; gap: .5rem; }
+ul.tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+ul.tags a {
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid rgba(158, 128, 78, 0.35);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+}
+
+ul.tags a:hover { border-color: var(--brass); color: var(--text-strong); }
 
 nav.toc { border-inline-start: 2px solid currentColor; padding-inline-start: 1rem; }
 nav.toc li.d3 { padding-inline-start: 1rem; }
 
-.post-list { list-style: none; padding: 0; }
-.post-list li { margin-block: 1.5rem; }
+.post-list li { margin-block: 1.75rem; }
 
-.meta { color: var(--ink-muted); font-size: .9rem; }
+.post-list > li + li {
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(158, 128, 78, 0.16);
+}
+
+.post-list h2 {
+  margin: 0 0 0.375rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.post-list h2 a { color: var(--text-strong); text-decoration: none; }
+.post-list h2 a:hover { color: #fff; text-decoration: underline; text-decoration-color: var(--brass); }
+
+.post-list p { margin: 0.5rem 0 0; }
+
+.meta {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
 
 pre { overflow-x: auto; padding: 1rem; }
 
-footer.site-footer { margin-top: 4rem; color: var(--ink-muted); font-size: .9rem; }
+footer.site-footer { margin-top: 4rem; color: var(--text-muted); font-size: 0.875rem; }

@@ -4,11 +4,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
-const pkgDir = path.join(root, 'node_modules', 'lxgw-wenkai-webfont');
 const outFile = path.join(root, 'src', 'styles', 'fonts.css');
 
 const scanDirs = ['src', 'public'];
 const exts = new Set(['.astro', '.ts', '.tsx', '.js', '.mjs', '.md', '.mdx', '.css', '.txt', '.json', '.svg']);
+
+// 字体来源：包名 → 要读的 CSS。subset 为 true 时只保留站点用得到的字符所在的切片
+const sources = [
+  { pkg: '@fontsource/noto-serif-sc', files: ['400.css', '700.css', '900.css'], subset: true },
+  { pkg: '@fontsource/jetbrains-mono', files: ['latin-400.css'], subset: false },
+];
 
 function walk(dir, acc) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -51,29 +56,39 @@ function parseRange(spec) {
   return out;
 }
 
-const weights = [
-  { file: 'lxgwwenkai-regular.css', weight: 400 },
-  { file: 'lxgwwenkai-bold.css', weight: 700 },
-];
+const field = (block, name) => (block.match(new RegExp(name + ':\\s*([^;}]+)')) || [])[1]?.trim();
 
 let css = '/* 由 tools/font-subset-css.mjs 生成：只保留站点实际用到的字符所在的字体切片。 */\n';
 const stats = [];
 
-for (const w of weights) {
-  const src = fs.readFileSync(path.join(pkgDir, w.file), 'utf8');
-  const blocks = src.match(/@font-face\s*\{[\s\S]*?\}/g) || [];
-  let kept = 0;
-  for (const block of blocks) {
-    const rangeMatch = block.match(/unicode-range:\s*([^;}]+)/);
-    const urlMatch = block.match(/url\(['"]?\.\/([^'")]+)['"]?\)/);
-    if (!rangeMatch || !urlMatch) continue;
-    const ranges = parseRange(rangeMatch[1]);
-    const hit = codes.some((cp) => ranges.some(([lo, hi]) => cp >= lo && cp <= hi));
-    if (!hit) continue;
-    kept++;
-    css += block.replace(/url\(['"]?\.\/([^'")]+)['"]?\)/, "url('../../node_modules/lxgw-wenkai-webfont/$1')") + '\n';
+for (const { pkg, files, subset } of sources) {
+  const pkgDir = path.join(root, 'node_modules', ...pkg.split('/'));
+  for (const file of files) {
+    const src = fs.readFileSync(path.join(pkgDir, file), 'utf8');
+    const blocks = src.match(/@font-face\s*\{[\s\S]*?\}/g) || [];
+    let kept = 0;
+    for (const block of blocks) {
+      const range = field(block, 'unicode-range');
+      const woff2 = (block.match(/url\(['"]?\.\/([^'")]+?\.woff2)['"]?\)/) || [])[1];
+      if (!woff2) continue;
+      if (subset) {
+        if (!range) continue;
+        const ranges = parseRange(range);
+        if (!codes.some((cp) => ranges.some(([lo, hi]) => cp >= lo && cp <= hi))) continue;
+      }
+      kept++;
+      css +=
+        '@font-face {\n' +
+        '  font-family: ' + field(block, 'font-family') + ';\n' +
+        '  font-style: ' + (field(block, 'font-style') ?? 'normal') + ';\n' +
+        '  font-display: ' + (field(block, 'font-display') ?? 'swap') + ';\n' +
+        '  font-weight: ' + field(block, 'font-weight') + ';\n' +
+        "  src: url('../../node_modules/" + pkg + '/' + woff2 + "') format('woff2');\n" +
+        (range ? '  unicode-range: ' + range + ';\n' : '') +
+        '}\n';
+    }
+    stats.push({ pkg, file, total: blocks.length, kept });
   }
-  stats.push({ weight: w.weight, total: blocks.length, kept });
 }
 
 fs.mkdirSync(path.dirname(outFile), { recursive: true });
