@@ -9,7 +9,6 @@ export const SITE = {
   // 文章页报纸零件
   paper: '幻想乡的文', // 报头报名
   dateline: '幻想乡', // 电头地点
-  seal: '文', // 钤印印文
 } as const;
 
 // giscus：repo id 与分类 id 取自 GitHub（仓库 node id / Discussions 分类 id）。
@@ -21,6 +20,3 @@ export const GISCUS = {
   mapping: 'pathname',
   lang: 'zh-CN',
 } as const;
-
-// 文章 URL 保留字：这些名字被 /blog/ 下的功能页占用，不能当文章 slug 用。
-export const RESERVED_SLUGS = ['archives', 'tags', 'categories', 'search'] as const;

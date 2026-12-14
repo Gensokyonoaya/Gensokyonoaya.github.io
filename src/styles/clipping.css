@@ -2,9 +2,9 @@
  *
  * 第 1 层 .archival-folio-shell：深褐硬壳夹板，四角氧化黄铜包角，内沿一道暗压线。
  * 第 2 层 .under-sheet-1 / -2：两张更暗黄的旧纸，轻微反向倾斜，纸角从主纸页四周错落露出。
- * 第 3 层 .sheet：主纸页。纸张实体（.paper-surface）单独一层，带毛边、折痕与污渍；
- *         正文在兄弟层 .paper-content 里，不经过任何滤镜，保持锐利。
- * 滤镜定义在 PaperFilters.astro：#paper-edge 纸边位移，#ink-worn / #ink-worn-line 墨线磨损，#seal-ink 印泥。
+ * 第 3 层 .sheet：主纸页，内部固定为 4 层（见 .sheet 处）。
+ * 整页不用 filter: url(#id)：纸纹、污渍、磨损都是小尺寸可平铺的 SVG 瓦片或遮罩；
+ * 只有右下角的小印章保留一个局部滤镜（PaperFilters.astro 的 #seal-ink）。
  */
 
 .clipping {
@@ -55,15 +55,16 @@
     0 14px 34px rgba(0, 0, 0, 0.75);
 }
 
-/* 硬壳边缘的磨损高光：断续的亮线 */
+/* 硬壳边缘的磨损高光：噪声遮罩把亮线遮成断续的 */
 .archival-folio-shell::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  border: 1px solid rgba(255, 236, 200, 0.13);
+  border: 1px solid rgba(255, 236, 200, 0.16);
   pointer-events: none;
-  filter: url(#ink-worn);
+  -webkit-mask: var(--worn-mask) 0 0 / 256px 256px;
+  mask: var(--worn-mask) 0 0 / 256px 256px;
 }
 
 /* 内沿的暗压线凹槽 */
@@ -110,61 +111,96 @@
 .under-sheet-1 { inset: 5px; transform: rotate(-0.65deg); }
 .under-sheet-2 { inset: 2px; transform: rotate(0.45deg); background-color: #A28F69; }
 
-/* ---------- 第 3 层：主纸页 ---------- */
+/* ---------- 第 3 层：主纸页 ----------
+ * 内部固定 4 层，全部处在 .sheet 的层叠上下文里：
+ *   z 0  .paper-base             纸张底色、平铺纤维、边缘做旧
+ *   z 1  .paper-subsurface-slot  为下一阶段"纸背透视层"预留的空容器
+ *   z 2  .paper-crease           极淡的折痕
+ *   z 3  .paper-content          正文、报头、贴纸、公式、代码与印章
+ * .paper-surface 自身不建层叠上下文，只做定位与尺寸。 */
 .sheet {
   position: relative;
   z-index: 2;
+  isolation: isolate;
 }
 
-/* 纸张实体：只有这一层过纸边滤镜，正文不受影响 */
 .paper-surface {
   position: absolute;
   inset: 0;
-  z-index: 0;
   pointer-events: none;
-  filter: url(#paper-edge) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.5));
 }
 
-.paper-body {
+/* 纸页落在底层旧纸上的投影：普通 box-shadow，不经过滤镜 */
+.paper-shadow {
   position: absolute;
   inset: 0;
+  z-index: -1;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6), 0 10px 22px rgba(0, 0, 0, 0.5);
+}
+
+.paper-base {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   background-color: var(--paper-edge);
-  /* 自上而下：霉点、茶渍水渍光环、折痕、斑驳、细颗粒、受光渐变。
-     background 简写不接受混合模式，所以各层用长写列出，再由 background-blend-mode 逐层压进纸面 */
-  background-image:
-    radial-gradient(circle at 13.5% 21%, rgba(98, 62, 26, 0.3) 0 1.2px, rgba(98, 62, 26, 0.09) 2.6px, transparent 4.5px),
-    radial-gradient(circle at 27% 9%, rgba(98, 62, 26, 0.22) 0 0.9px, rgba(98, 62, 26, 0.07) 2px, transparent 3.5px),
-    radial-gradient(circle at 64% 6.5%, rgba(98, 62, 26, 0.28) 0 1.4px, rgba(98, 62, 26, 0.08) 3px, transparent 5px),
-    radial-gradient(circle at 88% 31%, rgba(98, 62, 26, 0.23) 0 1px, rgba(98, 62, 26, 0.07) 2.2px, transparent 4px),
-    radial-gradient(circle at 6% 47%, rgba(98, 62, 26, 0.28) 0 1.6px, rgba(98, 62, 26, 0.08) 3.2px, transparent 5.5px),
-    radial-gradient(circle at 41% 52%, rgba(98, 62, 26, 0.2) 0 0.9px, rgba(98, 62, 26, 0.06) 2px, transparent 3.5px),
-    radial-gradient(circle at 73% 61%, rgba(98, 62, 26, 0.26) 0 1.3px, rgba(98, 62, 26, 0.08) 2.8px, transparent 4.8px),
-    radial-gradient(circle at 19% 77%, rgba(98, 62, 26, 0.23) 0 1.1px, rgba(98, 62, 26, 0.07) 2.4px, transparent 4.2px),
-    radial-gradient(circle at 55% 88%, rgba(98, 62, 26, 0.28) 0 1.5px, rgba(98, 62, 26, 0.08) 3px, transparent 5px),
-    radial-gradient(circle at 92% 84%, rgba(98, 62, 26, 0.2) 0 0.9px, rgba(98, 62, 26, 0.06) 2px, transparent 3.5px),
-    radial-gradient(ellipse 150px 112px at 81% 13%, transparent 0 63%, rgba(110, 76, 34, 0.09) 67%, rgba(110, 76, 34, 0.04) 73%, transparent 80%),
-    radial-gradient(ellipse 118px 96px at 84% 15%, transparent 0 60%, rgba(110, 76, 34, 0.065) 66%, transparent 76%),
-    radial-gradient(ellipse 96px 130px at 9% 58%, transparent 0 62%, rgba(110, 76, 34, 0.07) 67%, rgba(110, 76, 34, 0.03) 73%, transparent 80%),
-    radial-gradient(ellipse 80px 64px at 12% 55%, transparent 0 58%, rgba(110, 76, 34, 0.055) 65%, transparent 75%),
-    radial-gradient(ellipse 170px 120px at 70% 93%, transparent 0 64%, rgba(110, 76, 34, 0.07) 68%, rgba(110, 76, 34, 0.03) 74%, transparent 81%),
-    radial-gradient(ellipse 110px 80px at 24% 33%, rgba(110, 76, 34, 0.03) 0 55%, rgba(110, 76, 34, 0.055) 68%, transparent 80%),
-    var(--crease),
-    linear-gradient(90deg, transparent calc(50% - 6px), rgba(58, 38, 18, 0.035) calc(50% - 2px), rgba(48, 30, 14, 0.085) 50%, rgba(255, 250, 236, 0.09) calc(50% + 1px), transparent calc(50% + 7px)),
-    var(--paper-mottle),
-    var(--paper-grain),
-    radial-gradient(ellipse 50% 1300px at 50% 0%, var(--paper-lit) 0%, var(--paper-edge) 100%);
-  background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 38%, 0 0, 0 0, 0 0, 0 0;
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 16px, 100% 100%, 512px 512px, 256px 256px, 100% 100%;
-  background-repeat: repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, no-repeat, repeat, repeat, repeat, repeat;
-  background-blend-mode: multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, normal, normal, multiply, multiply, normal;
+  background-image: var(--paper-grain), radial-gradient(ellipse 50% 1300px at 50% 0%, var(--paper-lit) 0%, var(--paper-edge) 100%);
+  background-size: 256px 256px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+  background-blend-mode: multiply, normal;
   box-shadow: inset 0 0 70px rgba(45, 28, 12, 0.38), inset 0 0 16px rgba(45, 28, 12, 0.28);
   /* 两处极小的撕裂缺口与一个磨圆的纸角 */
   clip-path: polygon(0 0, 70.2% 0, 70.5% 0.35%, 70.9% 0.15%, 71.3% 0.45%, 71.7% 0, 100% 0, 100% 33.2%, 99.55% 33.5%, 99.75% 33.9%, 99.4% 34.3%, 99.7% 34.7%, 100% 35.1%, 100% 100%, 1.1% 100%, 0.5% 99.9%, 0 99.6%);
 }
 
+/* 纸边磨损：九宫格切图，四边是不规则的暗边 */
+.paper-base::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 9px solid transparent;
+  border-image: var(--paper-wear) 12 / 9px round;
+  pointer-events: none;
+}
+
+/* 做旧污渍：固定像素尺寸平铺，不随文章长度拉伸；
+   遮罩把正文中央 70% 区域的斑驳压到四分之一，重度做旧留在纸页四周 */
+.paper-aging {
+  position: absolute;
+  inset: 0;
+  background: var(--paper-aging) 0 0 / 800px 1200px;
+  mix-blend-mode: multiply;
+  -webkit-mask-image:
+    linear-gradient(90deg, #000 0, rgba(0, 0, 0, 0.5) 15%, rgba(0, 0, 0, 0.5) 85%, #000 100%),
+    linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.5) 15%, rgba(0, 0, 0, 0.5) 85%, #000 100%);
+  mask-image:
+    linear-gradient(90deg, #000 0, rgba(0, 0, 0, 0.5) 15%, rgba(0, 0, 0, 0.5) 85%, #000 100%),
+    linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.5) 15%, rgba(0, 0, 0, 0.5) 85%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.paper-subsurface-slot {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  contain: paint;
+}
+
+.paper-crease {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    var(--crease) 0 38% / 100% 16px no-repeat,
+    linear-gradient(90deg, transparent calc(50% - 6px), rgba(58, 38, 18, 0.035) calc(50% - 2px), rgba(48, 30, 14, 0.085) 50%, rgba(255, 250, 236, 0.09) calc(50% + 1px), transparent calc(50% + 7px));
+  opacity: 0.8;
+}
+
 .paper-content {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   padding: var(--sheet-t) var(--sheet-x) var(--sheet-b);
   color: var(--ink);
 }
@@ -175,11 +211,14 @@
 /* ---------- 报头 ---------- */
 .yinshou {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 14rem);
   column-gap: 2rem;
   row-gap: 0.875rem;
   align-items: start;
 }
+
+/* 没有贴纸时，报头占满全宽 */
+.yinshou.no-note { grid-template-columns: minmax(0, 1fr); }
 
 .baotou { grid-column: 1; }
 
@@ -203,7 +242,12 @@
   color: var(--ink-muted);
 }
 
-.baotou-meta { margin: 0.75rem 0 0; }
+/* 元信息项不拆行；一行放不下时整项换行，不留孤字 */
+.baotou-meta { margin: 0.75rem 0 0; gap: 0.25rem 1.125rem; }
+.baotou-meta > span { white-space: nowrap; }
+
+.diantou > span,
+.dixian > span { white-space: nowrap; }
 
 /* 报耳：贴在报头上的一张纸条，略歪；底色与投影都压暗，融进暗室光影 */
 .baoer {
@@ -211,6 +255,12 @@
   position: relative;
   margin: 0.375rem 0 0;
   padding: 0.625rem 0.75rem 0.75rem;
+  max-width: 100%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   background: linear-gradient(180deg, #D3C5A6, #C6B897);
   box-shadow: 0 1px 1px rgba(20, 14, 6, 0.3), 0 8px 18px rgba(20, 14, 6, 0.22);
   transform: rotate(-1.2deg);
@@ -238,11 +288,16 @@
 .meiti {
   grid-column: 1 / -1;
   margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.16em;
   color: var(--ink-muted);
 }
+
+.meiti-clc { letter-spacing: 0.08em; }
 
 .zhuti {
   grid-column: 1 / -1;
@@ -269,7 +324,8 @@
   inset: 0 0 auto;
   height: var(--rule);
   background: var(--rule-ink) top / 100% 1.5px no-repeat, var(--rule-brass) left top 3px / 100% 0.5px no-repeat;
-  filter: url(#ink-worn-line);
+  -webkit-mask: var(--worn-mask) 0 0 / 256px 256px;
+  mask: var(--worn-mask) 0 0 / 256px 256px;
 }
 
 .baomei {
@@ -281,6 +337,37 @@
   gap: 0.25rem 1.25rem;
   font-size: 0.8125rem;
 }
+
+/* 标题超过 5 个时，目录收进可折叠的档案袋 */
+.baomei-fold { display: block; }
+
+.baomei-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.baomei-summary::-webkit-details-marker { display: none; }
+
+.baomei-summary::after {
+  content: '＋';
+  margin-left: auto;
+  font-family: var(--font-mono);
+  color: var(--ink-muted);
+}
+
+.baomei-fold[open] > .baomei-summary::after { content: '－'; }
+
+.baomei-count {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.baomei-fold > ul { margin-top: 0.5rem; }
 
 .baomei-label,
 .qishi-label {
@@ -310,7 +397,8 @@
   background:
     linear-gradient(90deg, var(--ink) 0 calc(50% - 60px), transparent calc(50% - 60px) calc(50% + 60px), var(--ink) calc(50% + 60px)) top / 100% 1.5px no-repeat,
     linear-gradient(90deg, var(--brass-line) 0 calc(50% - 60px), transparent calc(50% - 60px) calc(50% + 60px), var(--brass-line) calc(50% + 60px)) bottom / 100% 0.5px no-repeat;
-  filter: url(#ink-worn-line);
+  -webkit-mask: var(--worn-mask) 0 0 / 256px 256px;
+  mask: var(--worn-mask) 0 0 / 256px 256px;
 }
 
 .rule svg {
@@ -338,7 +426,7 @@
   padding: var(--text-y) var(--text-x);
 }
 
-/* 正文线框：九宫格切图，墨线在外、黄铜细线在内；过一遍磨损滤镜 */
+/* 正文线框：九宫格切图，墨线在外、黄铜细线在内；噪声遮罩把线条遮出磨损 */
 .banxin-text::before {
   content: '';
   position: absolute;
@@ -346,7 +434,8 @@
   border: var(--frame) solid transparent;
   border-image: var(--deco-frame) 20 / var(--frame);
   pointer-events: none;
-  filter: url(#ink-worn);
+  -webkit-mask: var(--worn-mask) 0 0 / 256px 256px;
+  mask: var(--worn-mask) 0 0 / 256px 256px;
 }
 
 .banxin :where(p) {
@@ -374,7 +463,8 @@
   background: var(--rule-ink) top / 100% 2px no-repeat, var(--rule-brass) left top 3.5px / 100% 0.5px no-repeat;
   opacity: 0.8;
   transform: translateY(-0.2em);
-  filter: url(#ink-worn-line);
+  -webkit-mask: var(--worn-mask) 0 0 / 256px 256px;
+  mask: var(--worn-mask) 0 0 / 256px 256px;
 }
 
 .banxin :where(ul, ol) {
@@ -409,7 +499,18 @@
   background: var(--rule-ink) top / 100% 1.5px no-repeat, var(--rule-brass) bottom / 100% 0.5px no-repeat;
 }
 
-.banxin :where(img, video, table) { max-width: 100%; }
+.banxin :where(video, table) { max-width: 100%; }
+
+/* 正文配图：暗调压边加细边框 */
+.banxin :where(img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-block: 1.2em;
+  border: 1px solid rgba(27, 25, 22, 0.6);
+  box-shadow: 0 0 0 4px rgba(45, 28, 12, 0.2), 0 1px 0 rgba(255, 250, 236, 0.25);
+  filter: sepia(0.16) brightness(0.97);
+}
 
 .banxin :where(table) {
   width: 100%;
@@ -431,6 +532,27 @@
 
 .banxin :where(pre, code, kbd, samp) { font-family: var(--font-mono); }
 
+/* 代码块与块级公式：宽内容只在自己内部横向滚动，不撑破硬壳；滚动条用暗调细条 */
+.banxin :where(pre),
+.banxin :where(.katex-display) {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(158, 128, 78, 0.55) transparent;
+}
+
+.banxin :where(pre)::-webkit-scrollbar,
+.banxin :where(.katex-display)::-webkit-scrollbar { height: 6px; }
+
+.banxin :where(pre)::-webkit-scrollbar-thumb,
+.banxin :where(.katex-display)::-webkit-scrollbar-thumb {
+  background: rgba(158, 128, 78, 0.55);
+  border-radius: 3px;
+}
+
+.banxin :where(pre)::-webkit-scrollbar-track,
+.banxin :where(.katex-display)::-webkit-scrollbar-track { background: transparent; }
+
 /* 代码块：深烟灰底、磨损细边、轻微内凹，色调压向旧纸与暗墨 */
 .banxin :where(pre) {
   position: relative;
@@ -448,7 +570,8 @@
   border: 1px solid rgba(18, 14, 10, 0.85);
   box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(0, 0, 0, 0.38), 0 1px 0 rgba(255, 248, 230, 0.22);
   pointer-events: none;
-  filter: url(#ink-worn);
+  -webkit-mask: var(--worn-mask) 0 0 / 256px 256px;
+  mask: var(--worn-mask) 0 0 / 256px 256px;
 }
 
 .banxin :where(:not(pre)) > code {
@@ -458,7 +581,6 @@
 }
 
 .banxin :where(.katex-display) {
-  overflow-x: auto;
   overflow-y: hidden;
   padding-block: 0.25em;
 }
@@ -496,7 +618,7 @@
   opacity: 0.92;
 }
 
-/* 启事栏 */
+/* 启事栏：分类带中图法编号、加粗；标签是普通链接 */
 .qishi {
   grid-column: 1 / -1;
   display: flex;
@@ -506,6 +628,23 @@
   font-size: 0.8125rem;
 }
 
+.qishi-cat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
+  font-weight: 700;
+}
+
+.qishi-clc {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.qishi ul a { color: var(--ink-muted); }
+
 /* ---------- 评论：黑曜卡片，不裸露在暗处 ---------- */
 .giscus {
   margin-top: 3rem;
@@ -514,7 +653,7 @@
   border: 1px solid var(--brass-dim);
 }
 
-/* 唯一的动效：元信息链接的 hover 下划线展开 */
+/* 元信息链接的 hover 下划线展开：动效开关与系统设置共同决定是否过渡 */
 .yinshou a,
 .tuowei a {
   color: var(--ink);
@@ -531,9 +670,14 @@
   background-size: 100% 1px;
 }
 
+:root[data-fx='off'] .yinshou a,
+:root[data-fx='off'] .tuowei a {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .yinshou a,
-  .tuowei a {
+  :root:not([data-fx='on']) .yinshou a,
+  :root:not([data-fx='on']) .tuowei a {
     transition: none;
   }
 }
@@ -562,4 +706,9 @@
   .zhuti { font-size: 1.75rem; }
   .qianyin { font-size: 1.25rem; }
   .giscus { padding: 1rem; }
+}
+
+/* 更窄的屏：斑驳再降一半左右 */
+@media (max-width: 639px) {
+  .paper-aging { opacity: 0.55; }
 }

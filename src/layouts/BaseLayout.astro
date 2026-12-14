@@ -78,6 +78,13 @@ const dust = Array.from({ length: 22 }, () => ({
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // 动效开关：在首帧之前把 localStorage 里的选择挂到 <html> 上，避免闪烁
+      try {
+        var fx = localStorage.getItem('fx');
+        if (fx === 'on' || fx === 'off') document.documentElement.dataset.fx = fx;
+      } catch (e) {}
+    </script>
     <slot name="head" />
     {import.meta.env.PROD && <Analytics51la />}
   </head>
@@ -155,6 +162,41 @@ const dust = Array.from({ length: 22 }, () => ({
       <p>
         <a href="/rss.xml">RSS</a> · <a href="/sitemap-index.xml">站点地图</a>
       </p>
+      <div class="fx-switch" role="group" aria-label="动效">
+        <span aria-hidden="true">FX:</span>
+        <button type="button" data-fx-set="auto" aria-pressed="true">AUTO</button>
+        <button type="button" data-fx-set="on" aria-pressed="false">ON</button>
+        <button type="button" data-fx-set="off" aria-pressed="false">OFF</button>
+      </div>
     </footer>
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var buttons = document.querySelectorAll('[data-fx-set]');
+        function current() {
+          return root.dataset.fx === 'on' || root.dataset.fx === 'off' ? root.dataset.fx : 'auto';
+        }
+        function paint() {
+          var value = current();
+          for (var i = 0; i < buttons.length; i++) {
+            buttons[i].setAttribute('aria-pressed', buttons[i].dataset.fxSet === value ? 'true' : 'false');
+          }
+        }
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].addEventListener('click', function () {
+            var value = this.dataset.fxSet;
+            if (value === 'auto') {
+              delete root.dataset.fx;
+              try { localStorage.removeItem('fx'); } catch (e) {}
+            } else {
+              root.dataset.fx = value;
+              try { localStorage.setItem('fx', value); } catch (e) {}
+            }
+            paint();
+          });
+        }
+        paint();
+      })();
+    </script>
   </body>
 </html>

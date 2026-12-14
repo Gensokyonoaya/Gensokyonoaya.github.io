@@ -8,16 +8,11 @@ import DecoRule from '../../components/DecoRule.astro';
 import PaperFilters from '../../components/PaperFilters.astro';
 import Giscus from '../../components/Giscus.astro';
 import { readingTime } from '../../utils/reading-time';
-import { RESERVED_SLUGS, SITE } from '../../consts';
+import { CATEGORY_FALLBACK, categoryMeta } from '../../config/taxonomy';
+import { SITE } from '../../consts';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => (import.meta.env.PROD ? !data.draft : true));
-  for (const post of posts) {
-    const first = post.id.split('/')[0];
-    if ((RESERVED_SLUGS as readonly string[]).includes(first)) {
-      throw new Error('文章 slug 不能用保留字 "' + first + '"（与 /blog/ 下的功能页冲突）：' + post.id);
-    }
-  }
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
@@ -25,7 +20,7 @@ const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const { minutes, words } = readingTime(post.body ?? '');
 const base = Astro.site ?? new URL(SITE.url);
-const canonical = new URL('/blog/' + post.id + '/', base);
+const canonical = new URL('/posts/' + post.id + '/', base);
 
 const pubDateText = post.data.pubDate.toLocaleDateString('zh-CN');
 const issue =
@@ -35,7 +30,14 @@ const issue =
   String(post.data.pubDate.getMonth() + 1).padStart(2, '0') +
   '.' +
   String(post.data.pubDate.getDate()).padStart(2, '0');
-const categoryHref = post.data.category ? '/blog/categories/' + encodeURIComponent(post.data.category) + '/' : '';
+const category = categoryMeta(post.data.category);
+const categoryHref = post.data.category ? '/blog/categories/' + post.data.category + '/' : '';
+// 报头角标：frontmatter 覆盖 > 分类推导 > 未分类兜底
+const edition = post.data.edition ?? category?.edition ?? CATEGORY_FALLBACK.edition;
+// 朱印：frontmatter 覆盖 > 草稿显示「校」> 默认「文」
+const seal = post.data.seal ?? (post.data.draft ? '校' : '文');
+// 启事栏去重：标签不与分类重复，标签之间也不重复
+const tags = [...new Set(post.data.tags)].filter((tag) => tag !== category?.label && tag !== post.data.category);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -47,12 +49,13 @@ const jsonLd = {
   author: { '@type': 'Person', name: SITE.author },
   mainEntityOfPage: canonical.toString(),
   keywords: post.data.tags.join(', '),
-  articleSection: post.data.category,
+  articleSection: category?.label,
 };
 ---
 <BaseLayout title={post.data.title} description={post.data.description} searchable wide>
   <Fragment slot="head">
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {post.data.description && <meta data-pagefind-meta="description" content={post.data.description} />}
   </Fragment>
   <article class="clipping">
     <PaperFilters />
@@ -65,24 +68,28 @@ const jsonLd = {
         <i class="under-sheet under-sheet-2" aria-hidden="true"></i>
         <i class="under-sheet under-sheet-1" aria-hidden="true"></i>
         <div class="sheet">
-          <div class="paper-surface" aria-hidden="true"><i class="paper-body"></i></div>
+          <div class="paper-surface" aria-hidden="true">
+            <i class="paper-shadow"></i>
+            <div class="paper-base"><i class="paper-aging"></i></div>
+            <i class="paper-subsurface-slot"></i>
+            <i class="paper-crease"></i>
+          </div>
           <div class="paper-content">
-            <header class="yinshou">
+            <header class={'yinshou' + (post.data.stickyNote ? '' : ' no-note')}>
               <div class="baotou">
                 <p class="baotou-name">{SITE.paper}</p>
                 <p class="baotou-meta">
                   <span>{SITE.author}</span>
                   <span>{pubDateText}</span>
                   <span>{issue}</span>
-                  <span>非卖品</span>
+                  <span>{edition}</span>
                 </p>
               </div>
-              {post.data.description && (
-                <p class="baoer" data-pagefind-meta="description">{post.data.description}</p>
-              )}
-              {post.data.category && (
+              {post.data.stickyNote && <p class="baoer">{post.data.stickyNote}</p>}
+              {category && (
                 <p class="meiti">
-                  <a href={categoryHref} data-pagefind-meta="category">{post.data.category}</a>
+                  <a href={categoryHref} data-pagefind-meta="category">{category.label}</a>
+                  <span class="meiti-clc">{category.clc}</span>
                 </p>
               )}
               <h1 class="zhuti" data-pagefind-meta="title">{post.data.title}</h1>
@@ -113,14 +120,19 @@ const jsonLd = {
                 <span>Noto Serif SC</span>
               </div>
 
-              <div class="qianyin" aria-hidden="true">{SITE.seal}</div>
+              <div class="qianyin" aria-hidden="true">{seal}</div>
 
               <nav class="qishi" aria-label="分类与标签">
                 <span class="qishi-label">启事</span>
-                {post.data.category && <a href={categoryHref}>{post.data.category}</a>}
-                {post.data.tags.length > 0 && (
+                {category && (
+                  <a class="qishi-cat" href={categoryHref}>
+                    {category.label}
+                    <span class="qishi-clc">{category.clc}</span>
+                  </a>
+                )}
+                {tags.length > 0 && (
                   <ul>
-                    {post.data.tags.map((tag) => (
+                    {tags.map((tag) => (
                       <li data-pagefind-filter="tag">
                         <a href={'/blog/tags/' + encodeURIComponent(tag) + '/'}>{tag}</a>
                       </li>

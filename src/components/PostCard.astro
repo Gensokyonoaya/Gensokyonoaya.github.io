@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { CATEGORY_MAP } from '../config/taxonomy';
 import { readingTime } from '../utils/reading-time';
 
 interface Props {
@@ -8,7 +9,8 @@ interface Props {
 
 const { post } = Astro.props;
 const { minutes } = readingTime(post.body ?? '');
-const href = '/blog/' + post.id + '/';
+const href = '/posts/' + post.id + '/';
+const category = post.data.category ? CATEGORY_MAP[post.data.category] : null;
 ---
 <li>
   <article>
@@ -16,7 +18,7 @@ const href = '/blog/' + post.id + '/';
     <p class="meta">
       <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toLocaleDateString('zh-CN')}</time>
       <span> · 约 {minutes} 分钟</span>
-      {post.data.category && <span> · {post.data.category}</span>}
+      {category && <span> · {category.label}</span>}
     </p>
     {post.data.description && <p>{post.data.description}</p>}
   </article>

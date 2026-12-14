@@ -11,18 +11,35 @@ interface Props {
 
 const { headings } = Astro.props;
 const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const fold = items.length > 5;
 ---
 {
   items.length > 0 && (
-    <nav class="baomei" aria-label="目录">
-      <span class="baomei-label">目录</span>
-      <ul>
-        {items.map((h) => (
-          <li class={h.depth === 2 ? 'd2' : 'd3'}>
-            <a href={'#' + h.slug}>{h.text}</a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    fold ? (
+      <details class="baomei baomei-fold">
+        <summary class="baomei-summary">
+          <span class="baomei-label">目录</span>
+          <span class="baomei-count">{items.length} 项</span>
+        </summary>
+        <ul>
+          {items.map((h) => (
+            <li class={h.depth === 2 ? 'd2' : 'd3'}>
+              <a href={'#' + h.slug}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    ) : (
+      <nav class="baomei" aria-label="目录">
+        <span class="baomei-label">目录</span>
+        <ul>
+          {items.map((h) => (
+            <li class={h.depth === 2 ? 'd2' : 'd3'}>
+              <a href={'#' + h.slug}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
   )
 }

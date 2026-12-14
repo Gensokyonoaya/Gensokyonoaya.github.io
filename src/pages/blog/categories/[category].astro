@@ -2,12 +2,11 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PostCard from '../../../components/PostCard.astro';
-import { assertSafeTaxonomy } from '../../../utils/taxonomy';
+import { CATEGORY_MAP, type CategoryKey } from '../../../config/taxonomy';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => (import.meta.env.PROD ? !data.draft : true));
-  const categories = [...new Set(posts.map((post) => post.data.category).filter((c): c is string => Boolean(c)))];
-  for (const category of categories) assertSafeTaxonomy('分类', category);
+  const categories = [...new Set(posts.map((post) => post.data.category).filter((c): c is CategoryKey => Boolean(c)))];
   return categories.map((category) => ({
     params: { category },
     props: { posts: posts.filter((post) => post.data.category === category) },
@@ -16,9 +15,11 @@ export async function getStaticPaths() {
 
 const { posts } = Astro.props;
 const { category } = Astro.params;
+const meta = CATEGORY_MAP[category as CategoryKey];
 ---
-<BaseLayout title={'分类：' + category}>
-  <h1>分类：{category}</h1>
+<BaseLayout title={'分类：' + meta.label}>
+  <h1>分类：{meta.label}</h1>
+  <p class="meta">中图法 {meta.clc} · {meta.edition}</p>
   <ul class="post-list">
     {posts.map((post) => <PostCard post={post} />)}
   </ul>

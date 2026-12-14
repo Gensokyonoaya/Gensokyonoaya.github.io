@@ -25,7 +25,7 @@ const years = [...byYear.keys()].sort((a, b) => b - a);
           <li>
             <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toLocaleDateString('zh-CN')}</time>
             <span> · </span>
-            <a href={'/blog/' + post.id + '/'}>{post.data.title}</a>
+            <a href={'/posts/' + post.id + '/'}>{post.data.title}</a>
           </li>
         ))}
       </ul>

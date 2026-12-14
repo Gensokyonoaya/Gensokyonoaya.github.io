@@ -1,34 +1,10 @@
 ---
-// 文章页的 SVG 滤镜。滤镜只挂在装饰层上（纸边、墨线、印泥），正文不经过任何滤镜。
+// 文章页的 SVG 滤镜。整页只有右下角的小印章用滤镜：边缘毛糙、局部缺墨，再叠一圈很淡的洇开。
+// 纸纹、污渍与墨线磨损都是可平铺的 SVG 瓦片或遮罩，不经过滤镜。
 ---
 
 <svg class="paper-filters" width="0" height="0" aria-hidden="true" focusable="false">
   <defs>
-    {/* 纸边：细噪声位移，把矩形边缘扰成手工毛边 */}
-    <filter id="paper-edge" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="4" result="n" />
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" xChannelSelector="R" yChannelSelector="G" />
-    </filter>
-
-    {/* 墨线磨损：细位移加低频缺墨，让线条断续、发毛 */}
-    <filter id="ink-worn" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="9" result="w" />
-      <feDisplacementMap in="SourceGraphic" in2="w" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="d" />
-      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.1" numOctaves="2" seed="5" result="m" />
-      <feColorMatrix in="m" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4.5 -1.1" result="mask" />
-      <feComposite in="d" in2="mask" operator="in" />
-    </filter>
-
-    {/* 同一套磨损，留给只有几像素高的细线：滤镜区域上下留足 */}
-    <filter id="ink-worn-line" x="-1%" y="-150%" width="102%" height="400%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="9" result="w" />
-      <feDisplacementMap in="SourceGraphic" in2="w" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="d" />
-      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.1" numOctaves="2" seed="5" result="m" />
-      <feColorMatrix in="m" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4.5 -1.1" result="mask" />
-      <feComposite in="d" in2="mask" operator="in" />
-    </filter>
-
-    {/* 印泥：边缘毛糙、局部缺墨，再叠一圈很淡的洇开 */}
     <filter id="seal-ink" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="8" result="g" />
       <feDisplacementMap in="SourceGraphic" in2="g" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="rough" />

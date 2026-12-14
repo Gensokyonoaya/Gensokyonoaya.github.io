@@ -1,5 +1,6 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
+import { CATEGORY_MAP } from '../config/taxonomy';
 import { SITE } from '../consts';
 
 export async function GET(context: { site?: URL }) {
@@ -20,7 +21,8 @@ export async function GET(context: { site?: URL }) {
       title: post.data.title,
       pubDate: post.data.pubDate,
       description: post.data.description,
-      link: '/blog/' + post.id + '/',
+      link: '/posts/' + post.id + '/',
+      categories: post.data.category ? [CATEGORY_MAP[post.data.category].label] : [],
     })),
   });
 }

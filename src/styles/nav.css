@@ -79,8 +79,11 @@
 
 .callno-item[aria-current='page'] .loan-stamp { display: inline-block; }
 
+/* 动效开关：OFF 时关掉；系统要求减少动效时默认关掉，FX: ON 可手动打开 */
+:root[data-fx='off'] .callno-item { transition: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  .callno-item { transition: none; }
+  :root:not([data-fx='on']) .callno-item { transition: none; }
 }
 
 @media (max-width: 767px) {

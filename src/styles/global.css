@@ -31,6 +31,12 @@
   /* 纸面：各向同性的细颗粒与低频斑驳（SVG feTurbulence） */
   --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.14 0 0 0 0 0.07 0.4 0 0 0 -0.12'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
   --paper-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011' numOctaves='3' seed='21' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.26 0 0 0 0 0.17 0 0 0 0 0.08 0.45 0 0 0 -0.16'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23m)'/%3E%3C/svg%3E");
+  /* 纸面做旧：固定像素尺寸的污渍瓦片（斑驳、茶渍光环、霉点），800×1200 平铺 */
+  --paper-aging: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='1200' viewBox='0 0 800 1200'%3E%3Cdefs%3E%3CradialGradient id='m'%3E%3Cstop offset='0' stop-color='%236E4C22' stop-opacity='.11'/%3E%3Cstop offset='.6' stop-color='%236E4C22' stop-opacity='.05'/%3E%3Cstop offset='1' stop-color='%236E4C22' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='r'%3E%3Cstop offset='.6' stop-color='%236E4C22' stop-opacity='0'/%3E%3Cstop offset='.68' stop-color='%236E4C22' stop-opacity='.12'/%3E%3Cstop offset='.76' stop-color='%236E4C22' stop-opacity='.05'/%3E%3Cstop offset='1' stop-color='%236E4C22' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='190' cy='230' rx='210' ry='150' fill='url(%23m)'/%3E%3Cellipse cx='600' cy='430' rx='170' ry='220' fill='url(%23m)'/%3E%3Cellipse cx='270' cy='760' rx='230' ry='160' fill='url(%23m)'/%3E%3Cellipse cx='630' cy='1000' rx='190' ry='160' fill='url(%23m)'/%3E%3Cellipse cx='590' cy='160' rx='130' ry='98' fill='url(%23r)'/%3E%3Cellipse cx='618' cy='186' rx='104' ry='84' fill='url(%23r)'/%3E%3Cellipse cx='120' cy='560' rx='88' ry='118' fill='url(%23r)'/%3E%3Cellipse cx='144' cy='532' rx='72' ry='58' fill='url(%23r)'/%3E%3Cellipse cx='520' cy='870' rx='150' ry='106' fill='url(%23r)'/%3E%3Cellipse cx='470' cy='895' rx='96' ry='72' fill='url(%23r)'/%3E%3Cellipse cx='340' cy='340' rx='96' ry='70' fill='url(%23r)'/%3E%3Cg fill='%23623E1A'%3E%3Ccircle cx='96' cy='140' r='3.2' fill-opacity='.1'/%3E%3Ccircle cx='96' cy='140' r='1.4' fill-opacity='.4'/%3E%3Ccircle cx='236' cy='96' r='2.4' fill-opacity='.08'/%3E%3Ccircle cx='236' cy='96' r='1' fill-opacity='.3'/%3E%3Ccircle cx='462' cy='78' r='3.4' fill-opacity='.1'/%3E%3Ccircle cx='462' cy='78' r='1.5' fill-opacity='.38'/%3E%3Ccircle cx='706' cy='300' r='2.6' fill-opacity='.08'/%3E%3Ccircle cx='706' cy='300' r='1.1' fill-opacity='.3'/%3E%3Ccircle cx='64' cy='420' r='3.6' fill-opacity='.1'/%3E%3Ccircle cx='64' cy='420' r='1.7' fill-opacity='.38'/%3E%3Ccircle cx='352' cy='512' r='2.4' fill-opacity='.08'/%3E%3Ccircle cx='352' cy='512' r='1' fill-opacity='.28'/%3E%3Ccircle cx='628' cy='640' r='3.2' fill-opacity='.1'/%3E%3Ccircle cx='628' cy='640' r='1.4' fill-opacity='.36'/%3E%3Ccircle cx='176' cy='690' r='2.6' fill-opacity='.08'/%3E%3Ccircle cx='176' cy='690' r='1.1' fill-opacity='.3'/%3E%3Ccircle cx='432' cy='1010' r='3.4' fill-opacity='.1'/%3E%3Ccircle cx='432' cy='1010' r='1.5' fill-opacity='.38'/%3E%3Ccircle cx='722' cy='1080' r='2.4' fill-opacity='.08'/%3E%3Ccircle cx='722' cy='1080' r='1' fill-opacity='.28'/%3E%3Ccircle cx='88' cy='1060' r='3' fill-opacity='.09'/%3E%3Ccircle cx='88' cy='1060' r='1.3' fill-opacity='.34'/%3E%3Ccircle cx='560' cy='1150' r='2.2' fill-opacity='.07'/%3E%3Ccircle cx='560' cy='1150' r='.9' fill-opacity='.26'/%3E%3C/g%3E%3C/svg%3E");
+  /* 纸边磨损：九宫格切图，四边是不规则的暗边 */
+  --paper-wear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='%232E1D0E' fill-opacity='.5'%3E%3Cpath d='M12 0H36V3C33 4.4 30 2.2 27 3.4S21 4.2 18 3.2 14 2.4 12 3Z'/%3E%3Cpath d='M12 48H36V45C33 43.6 30 45.8 27 44.6S21 43.8 18 44.8 14 45.6 12 45Z'/%3E%3Cpath d='M0 12V36H3C4.4 33 2.2 30 3.4 27S4.2 21 3.2 18 2.4 14 3 12Z'/%3E%3Cpath d='M48 12V36H45C43.6 33 45.8 30 44.6 27S43.8 21 44.8 18 45.6 14 45 12Z'/%3E%3Cpath d='M0 0H12V3.2C8 4 5 2.6 3.2 3.2 4 5 2.6 8 3.2 12H0Z'/%3E%3Cpath d='M48 0H36V3.2C40 4 43 2.6 44.8 3.2 44 5 45.4 8 44.8 12H48Z'/%3E%3Cpath d='M0 48H12V44.8C8 44 5 45.4 3.2 44.8 4 43 2.6 40 3.2 36H0Z'/%3E%3Cpath d='M48 48H36V44.8C40 44 43 45.4 44.8 44.8 44 43 45.4 40 44.8 36H48Z'/%3E%3C/g%3E%3C/svg%3E");
+  /* 墨线磨损遮罩：低频灰度噪声，线条被它遮出断续感 */
+  --worn-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03 0.11' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='2.6 0 0 0 -0.3 2.6 0 0 0 -0.3 2.6 0 0 0 -0.3 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23w)'/%3E%3C/svg%3E");
   /* 硬壳夹板的粗糙噪点 */
   --shell-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.86 0 0 0 0 0.78 0 0 0 0 0.66 1.6 0 0 0 -0.62'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23s)'/%3E%3C/svg%3E");
   /* 暗室桌面的旧木纹 */
@@ -145,8 +151,12 @@ body::after {
   }
 }
 
+/* 动效开关（页脚 FX: AUTO / ON / OFF，写入 localStorage）：
+   默认随系统；data-fx=on 强制开，data-fx=off 强制关 */
+:root[data-fx='off'] .dust i { animation: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  .dust i { animation: none; }
+  :root:not([data-fx='on']) .dust i { animation: none; }
 }
 
 /* 文章页：档案夹比常规版心宽，导航、评论与页脚仍按常规版心居中 */
@@ -231,6 +241,13 @@ ul.tags a {
 
 ul.tags a:hover { border-color: var(--brass); color: var(--text-strong); }
 
+ul.tags .clc {
+  margin-left: 0.5em;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--brass);
+}
+
 nav.toc { border-inline-start: 2px solid currentColor; padding-inline-start: 1rem; }
 nav.toc li.d3 { padding-inline-start: 1rem; }
 
@@ -262,4 +279,39 @@ nav.toc li.d3 { padding-inline-start: 1rem; }
 
 pre { overflow-x: auto; padding: 1rem; }
 
-footer.site-footer { margin-top: 4rem; color: var(--text-muted); font-size: 0.875rem; }
+footer.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-top: 4rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+footer.site-footer p { margin: 0; }
+
+/* 动效开关 */
+.fx-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+}
+
+.fx-switch button {
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.fx-switch button:hover { color: var(--text-strong); }
+.fx-switch button[aria-pressed='true'] { color: var(--brass); }

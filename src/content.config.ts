@@ -7,18 +7,24 @@ const blog = defineCollection({
   loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
   schema: ({ image }) => z.object({
     title: z.string(),
-    description: z.string().optional(),
+    // 专供 SEO / RSS / 列表页 / OG 图
+    description: z.string().max(180).optional(),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
-    category: z.string().optional(),
-    tags: z.array(z.string()).default([]),
+    // 分类用 ASCII key，展示名与中图法编号见 src/config/taxonomy.ts
+    category: z.enum(['philosophy', 'reading', 'tech', 'fiction']).optional(),
+    tags: z.array(z.string().trim().min(1)).default([]),
     draft: z.boolean().default(false),
-    // 双语留空：以后加英文版时用这个字段区分
-    lang: z.string().default('zh'),
-    // 视觉阶段可能要用封面，先占位
+    // 双语：以后加英文版时用 translationKey 做互链
+    lang: z.enum(['zh', 'en']).default('zh'),
+    translationKey: z.string().optional(),
     cover: image().optional(),
     coverAlt: z.string().optional(),
     toc: z.boolean().default(true),
+    // 报刊视觉字段，全部可选
+    stickyNote: z.string().max(56).optional(), // 报头右上角贴纸；不填则不渲染
+    edition: z.string().max(12).optional(), // 报头角标；默认从分类推导
+    seal: z.string().max(2).optional(), // 右下角朱印；默认「文」，草稿显示「校」
   }),
 });
 
