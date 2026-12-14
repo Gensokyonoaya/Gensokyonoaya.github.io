@@ -36,6 +36,29 @@ const path = Astro.url.pathname;
 const current = nav
   .filter((item) => path === item.href || (item.href !== '/' && path.startsWith(item.href)))
   .sort((a, b) => b.href.length - a.href.length)[0];
+
+// 案头垫板暗纹：大圆弧每 5° 一道刻度，逢 15° 加长、逢 30° 最长
+const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
+const meridians = [-60, -30, 30, 60];
+const parallels = [-300, -150, 150, 300];
+
+// 暗室微尘：22 颗，位置、大小、节奏各不相同；固定种子，每次构建结果一致
+let seed = 20261214;
+const rand = () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const dust = Array.from({ length: 22 }, () => ({
+  x: (16 + rand() * 68).toFixed(1),
+  y: (2 + rand() * 38).toFixed(1),
+  s: (1 + rand() * 1.5).toFixed(2),
+  o: (0.08 + rand() * 0.17).toFixed(2),
+  d: Math.round(26 + rand() * 38),
+  t: -Math.round(rand() * 60),
+  a: [0, 1, 2].map(() => [Math.round((rand() - 0.5) * 70), Math.round((rand() - 0.5) * 36)]),
+}));
 ---
 <!doctype html>
 <html lang={SITE.lang}>
@@ -59,6 +82,51 @@ const current = nav
     {import.meta.env.PROD && <Analytics51la />}
   </head>
   <body class={wide ? 'wide' : undefined} data-pagefind-ignore={searchable ? undefined : ''}>
+    <div class="ambient" aria-hidden="true">
+      <svg class="ambient-mat" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <g fill="none" stroke="#7A633C" stroke-width="1">
+          <circle cx="800" cy="540" r="700" />
+          <circle cx="800" cy="540" r="664" stroke-dasharray="2 8" />
+          {ticks.map((deg) => {
+            const a = (deg * Math.PI) / 180;
+            const r1 = deg % 30 === 0 ? 628 : deg % 15 === 0 ? 646 : 656;
+            return <line x1={800 + r1 * Math.cos(a)} y1={540 + r1 * Math.sin(a)} x2={800 + 700 * Math.cos(a)} y2={540 + 700 * Math.sin(a)} />;
+          })}
+          <circle cx="800" cy="540" r="470" />
+          <circle cx="800" cy="540" r="432" stroke-dasharray="1 7" />
+          {ticks.filter((deg) => deg % 15 === 0).map((deg) => {
+            const a = (deg * Math.PI) / 180;
+            return <line x1={800 + 452 * Math.cos(a)} y1={540 + 452 * Math.sin(a)} x2={800 + 470 * Math.cos(a)} y2={540 + 470 * Math.sin(a)} />;
+          })}
+          {meridians.map((deg) => <ellipse cx="800" cy="540" rx={470 * Math.cos((deg * Math.PI) / 180)} ry="470" />)}
+          {parallels.map((dy) => {
+            const half = Math.sqrt(470 * 470 - dy * dy);
+            return <line x1={800 - half} y1={540 + dy} x2={800 + half} y2={540 + dy} />;
+          })}
+          <circle cx="800" cy="540" r="318" />
+          <circle cx="800" cy="540" r="176" stroke-dasharray="1 6" />
+          <path d="M800 30V1050M290 540H1310" />
+          <path d="M36 36H356M36 36V276" />
+          {Array.from({ length: 17 }, (_, i) => {
+            const p = 36 + i * 20;
+            const len = i % 5 === 0 ? 18 : 9;
+            return <path d={`M${p} 36v${len}M36 ${p}h${len}`} />;
+          })}
+          <path d="M1564 964H1244M1564 964V724" />
+          {Array.from({ length: 17 }, (_, i) => {
+            const p = 1564 - i * 20;
+            const len = i % 5 === 0 ? 18 : 9;
+            return <path d={`M${p} 964v-${len}M1564 ${p}h-${len}`} />;
+          })}
+        </g>
+      </svg>
+      <i class="ambient-grain"></i>
+    </div>
+    <div class="dust" aria-hidden="true">
+      {dust.map((p) => (
+        <i style={`--x:${p.x}%;--y:${p.y}%;--s:${p.s}px;--o:${p.o};--d:${p.d}s;--t:${p.t}s;--dx1:${p.a[0][0]}px;--dy1:${p.a[0][1]}px;--dx2:${p.a[1][0]}px;--dy2:${p.a[1][1]}px;--dx3:${p.a[2][0]}px;--dy3:${p.a[2][1]}px`}></i>
+      ))}
+    </div>
     <a class="skip-link" href="#main">跳到正文</a>
     <header class="site-nav">
       <a class="nav-brand" href="/">{SITE.paper}</a>

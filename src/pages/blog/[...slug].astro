@@ -5,6 +5,7 @@ import 'katex/dist/katex.min.css';
 import '../../styles/clipping.css';
 import TOC from '../../components/TOC.astro';
 import DecoRule from '../../components/DecoRule.astro';
+import PaperFilters from '../../components/PaperFilters.astro';
 import Giscus from '../../components/Giscus.astro';
 import { readingTime } from '../../utils/reading-time';
 import { RESERVED_SLUGS, SITE } from '../../consts';
@@ -54,69 +55,83 @@ const jsonLd = {
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </Fragment>
   <article class="clipping">
-    <div class="sheet">
-      <header class="yinshou">
-        <div class="baotou">
-          <p class="baotou-name">{SITE.paper}</p>
-          <p class="baotou-meta">
-            <span>{SITE.author}</span>
-            <span>{pubDateText}</span>
-            <span>{issue}</span>
-            <span>非卖品</span>
-          </p>
-        </div>
-        {post.data.description && (
-          <p class="baoer" data-pagefind-meta="description">{post.data.description}</p>
-        )}
-        {post.data.category && (
-          <p class="meiti">
-            <a href={categoryHref} data-pagefind-meta="category">{post.data.category}</a>
-          </p>
-        )}
-        <h1 class="zhuti" data-pagefind-meta="title">{post.data.title}</h1>
-        <p class="diantou">
-          <span>{SITE.dateline}</span>
-          <span>{pubDateText}</span>
-          <span>记录者 {SITE.author}</span>
-        </p>
-        {post.data.toc && <TOC headings={headings} />}
-        <div class="rule" aria-hidden="true"><DecoRule /></div>
-      </header>
+    <PaperFilters />
+    <div class="archival-folio-shell">
+      <i class="folio-corner tl" aria-hidden="true"></i>
+      <i class="folio-corner tr" aria-hidden="true"></i>
+      <i class="folio-corner bl" aria-hidden="true"></i>
+      <i class="folio-corner br" aria-hidden="true"></i>
+      <div class="folio-well">
+        <i class="under-sheet under-sheet-2" aria-hidden="true"></i>
+        <i class="under-sheet under-sheet-1" aria-hidden="true"></i>
+        <div class="sheet">
+          <div class="paper-surface" aria-hidden="true"><i class="paper-body"></i></div>
+          <div class="paper-content">
+            <header class="yinshou">
+              <div class="baotou">
+                <p class="baotou-name">{SITE.paper}</p>
+                <p class="baotou-meta">
+                  <span>{SITE.author}</span>
+                  <span>{pubDateText}</span>
+                  <span>{issue}</span>
+                  <span>非卖品</span>
+                </p>
+              </div>
+              {post.data.description && (
+                <p class="baoer" data-pagefind-meta="description">{post.data.description}</p>
+              )}
+              {post.data.category && (
+                <p class="meiti">
+                  <a href={categoryHref} data-pagefind-meta="category">{post.data.category}</a>
+                </p>
+              )}
+              <h1 class="zhuti" data-pagefind-meta="title">{post.data.title}</h1>
+              <p class="diantou">
+                <span>{SITE.dateline}</span>
+                <span>{pubDateText}</span>
+                <span>记录者 {SITE.author}</span>
+              </p>
+              {post.data.toc && <TOC headings={headings} />}
+              <div class="rule" aria-hidden="true"><DecoRule /></div>
+            </header>
 
-      {/* data-pagefind-body：只有正文进搜索索引；站内出现这个属性后，没有它的页面整体不索引 */}
-      <div class="banxin">
-        <div class="banxin-text prose" data-pagefind-body>
-          <Content />
+            {/* data-pagefind-body：只有正文进搜索索引；站内出现这个属性后，没有它的页面整体不索引 */}
+            <div class="banxin">
+              <div class="banxin-text prose" data-pagefind-body>
+                <Content />
+              </div>
+            </div>
+
+            <footer class="tuowei">
+              <div class="rule" aria-hidden="true"><DecoRule /></div>
+              <div class="dixian">
+                {post.data.updatedDate && (
+                  <span>更新于 {post.data.updatedDate.toLocaleDateString('zh-CN')}</span>
+                )}
+                <span>约 {minutes} 分钟</span>
+                <span>{words} 字</span>
+                <span>Noto Serif SC</span>
+              </div>
+
+              <div class="qianyin" aria-hidden="true">{SITE.seal}</div>
+
+              <nav class="qishi" aria-label="分类与标签">
+                <span class="qishi-label">启事</span>
+                {post.data.category && <a href={categoryHref}>{post.data.category}</a>}
+                {post.data.tags.length > 0 && (
+                  <ul>
+                    {post.data.tags.map((tag) => (
+                      <li data-pagefind-filter="tag">
+                        <a href={'/blog/tags/' + encodeURIComponent(tag) + '/'}>{tag}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </nav>
+            </footer>
+          </div>
         </div>
       </div>
-
-      <footer class="tuowei">
-        <div class="rule" aria-hidden="true"><DecoRule /></div>
-        <div class="dixian">
-          {post.data.updatedDate && (
-            <span>更新于 {post.data.updatedDate.toLocaleDateString('zh-CN')}</span>
-          )}
-          <span>约 {minutes} 分钟</span>
-          <span>{words} 字</span>
-          <span>Noto Serif SC</span>
-        </div>
-
-        <div class="qianyin" aria-hidden="true">{SITE.seal}</div>
-
-        <nav class="qishi" aria-label="分类与标签">
-          <span class="qishi-label">启事</span>
-          {post.data.category && <a href={categoryHref}>{post.data.category}</a>}
-          {post.data.tags.length > 0 && (
-            <ul>
-              {post.data.tags.map((tag) => (
-                <li data-pagefind-filter="tag">
-                  <a href={'/blog/tags/' + encodeURIComponent(tag) + '/'}>{tag}</a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </nav>
-      </footer>
     </div>
   </article>
   <Giscus />

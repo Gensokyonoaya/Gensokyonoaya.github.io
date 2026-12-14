@@ -1,11 +1,14 @@
-/* 文章页：暗调受光的复古特稿剪报
+/* 文章页：暗调受光的旧档案夹
  *
- * 一张厚新闻纸（.sheet）落在黑曜色桌面上：纸面从上方台灯处受光，往四周压暗。
- * 报头（.yinshou）→ 正文线框（.banxin-text）→ 报尾（.tuowei）。
- * 线框与分隔线统一为双线：1.5px 暗墨线 + 0.5px 暗黄铜细线；线框四角是两级阶梯切角，分隔线中点是小菱形。
+ * 第 1 层 .archival-folio-shell：深褐硬壳夹板，四角氧化黄铜包角，内沿一道暗压线。
+ * 第 2 层 .under-sheet-1 / -2：两张更暗黄的旧纸，轻微反向倾斜，纸角从主纸页四周错落露出。
+ * 第 3 层 .sheet：主纸页。纸张实体（.paper-surface）单独一层，带毛边、折痕与污渍；
+ *         正文在兄弟层 .paper-content 里，不经过任何滤镜，保持锐利。
+ * 滤镜定义在 PaperFilters.astro：#paper-edge 纸边位移，#ink-worn / #ink-worn-line 墨线磨损，#seal-ink 印泥。
  */
 
 .clipping {
+  --folio: 30px; /* 硬壳外框宽度 */
   --sheet-x: 3rem;
   --sheet-t: 2.5rem;
   --sheet-b: 3rem;
@@ -20,38 +23,154 @@
   --rule-brass: linear-gradient(var(--brass-line), var(--brass-line));
 
   /* Art Deco 双线框：60×60 的九宫格切图，四角各两级阶梯切角，四边拉伸 */
-  --deco-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke-linejoin='miter' stroke-linecap='butt'%3E%3Cpath stroke='%231B1916' stroke-width='1.5' d='M20 .75H14.75V6.75H8.75V14.75H.75V20M40 .75H45.25V6.75H51.25V14.75H59.25V20M20 59.25H14.75V53.25H8.75V45.25H.75V40M40 59.25H45.25V53.25H51.25V45.25H59.25V40M20 .75H40M20 59.25H40M.75 20V40M59.25 20V40'/%3E%3Cpath stroke='%238C6F42' stroke-width='.5' d='M20 3.75H17.75V9.75H11.75V17.75H3.75V20M40 3.75H42.25V9.75H48.25V17.75H56.25V20M20 56.25H17.75V50.25H11.75V42.25H3.75V40M40 56.25H42.25V50.25H48.25V42.25H56.25V40M20 3.75H40M20 56.25H40M3.75 20V40M56.25 20V40'/%3E%3C/g%3E%3C/svg%3E");
+  --deco-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke-linejoin='miter' stroke-linecap='butt'%3E%3Cpath stroke='%232B2620' stroke-opacity='.85' stroke-width='1.5' d='M20 .75H14.75V6.75H8.75V14.75H.75V20M40 .75H45.25V6.75H51.25V14.75H59.25V20M20 59.25H14.75V53.25H8.75V45.25H.75V40M40 59.25H45.25V53.25H51.25V45.25H59.25V40M20 .75H40M20 59.25H40M.75 20V40M59.25 20V40'/%3E%3Cpath stroke='%23866A3F' stroke-width='.5' d='M20 3.75H17.75V9.75H11.75V17.75H3.75V20M40 3.75H42.25V9.75H48.25V17.75H56.25V20M20 56.25H17.75V50.25H11.75V42.25H3.75V40M40 56.25H42.25V50.25H48.25V42.25H56.25V40M20 3.75H40M20 56.25H40M3.75 20V40M56.25 20V40'/%3E%3C/g%3E%3C/svg%3E");
+  /* 硬壳包角：氧化黄铜的 L 形护片，三枚铆钉 */
+  --folio-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238F7749'/%3E%3Cstop offset='0.45' stop-color='%237A633C'/%3E%3Cstop offset='1' stop-color='%234E3F26'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 6Q0 0 6 0H36V12H16Q12 12 12 16V36H0Z' fill='url(%23b)' stroke='%231E170E' stroke-width='1'/%3E%3Cpath d='M2.5 6.5Q2.5 2.5 6.5 2.5H33.5M2.5 6.5V33.5' fill='none' stroke='%23B89C62' stroke-opacity='.35' stroke-width='.75'/%3E%3Ccircle cx='17' cy='8' r='5' fill='%23241B0F' fill-opacity='.28'/%3E%3Ccircle cx='8' cy='20' r='4' fill='%23241B0F' fill-opacity='.22'/%3E%3Ccircle cx='7' cy='7' r='1.9' fill='%233A2E1B' stroke='%23120D07' stroke-width='.6'/%3E%3Ccircle cx='6.5' cy='6.5' r='.7' fill='%23B89C62' fill-opacity='.7'/%3E%3Ccircle cx='29' cy='6' r='1.9' fill='%233A2E1B' stroke='%23120D07' stroke-width='.6'/%3E%3Ccircle cx='28.5' cy='5.5' r='.7' fill='%23B89C62' fill-opacity='.7'/%3E%3Ccircle cx='6' cy='29' r='1.9' fill='%233A2E1B' stroke='%23120D07' stroke-width='.6'/%3E%3Ccircle cx='5.5' cy='28.5' r='.7' fill='%23B89C62' fill-opacity='.7'/%3E%3C/svg%3E");
+  /* 横向折痕：暗折影加柔和高光，低频噪声让折痕深浅不一 */
+  --crease: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='16' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%233A2612' stop-opacity='0'/%3E%3Cstop offset='0.3' stop-color='%233A2612' stop-opacity='.07'/%3E%3Cstop offset='0.46' stop-color='%232E1D0E' stop-opacity='.26'/%3E%3Cstop offset='0.54' stop-color='%232E1D0E' stop-opacity='.26'/%3E%3Cstop offset='0.6' stop-color='%23FFFAEC' stop-opacity='.24'/%3E%3Cstop offset='0.72' stop-color='%23FFFAEC' stop-opacity='.1'/%3E%3Cstop offset='1' stop-color='%23FFFAEC' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.4' numOctaves='2' seed='6' result='n'/%3E%3CfeColorMatrix in='n' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.4 -0.75' result='m'/%3E%3CfeComposite in='SourceGraphic' in2='m' operator='in'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='800' height='16' fill='url(%23c)' filter='url(%23w)'/%3E%3C/svg%3E");
 
   position: relative;
 }
 
-/* ---------- 纸页 ---------- */
-.sheet {
+.paper-filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* ---------- 第 1 层：硬壳夹板 ---------- */
+.archival-folio-shell {
   position: relative;
-  isolation: isolate;
-  padding: var(--sheet-t) var(--sheet-x) var(--sheet-b);
-  color: var(--ink);
-  background: radial-gradient(ellipse 50% 1300px at 50% 0%, var(--paper-lit), var(--paper-edge));
+  padding: var(--folio);
+  border-radius: 5px;
+  background-color: #17130F;
+  background-image:
+    var(--shell-grain),
+    linear-gradient(155deg, #221C17 0%, #1B1612 42%, #120F0C 100%);
+  background-size: 200px 200px, 100% 100%;
+  background-blend-mode: soft-light, normal;
   box-shadow:
-    0 30px 90px rgba(0, 0, 0, 0.85),
-    0 8px 24px rgba(0, 0, 0, 0.7),
-    inset 0 0 60px rgba(28, 20, 10, 0.28);
+    0 0 0 1px rgba(0, 0, 0, 0.9),
+    0 40px 120px rgba(0, 0, 0, 0.9),
+    0 14px 34px rgba(0, 0, 0, 0.75);
 }
 
-/* 纸纤维：用 multiply 压进纸面 */
-.sheet::before {
+/* 硬壳边缘的磨损高光：断续的亮线 */
+.archival-folio-shell::before {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 236, 200, 0.13);
   pointer-events: none;
-  background: var(--fiber) 0 0 / 320px 320px;
-  mix-blend-mode: multiply;
-  opacity: 0.32;
+  filter: url(#ink-worn);
 }
 
-.sheet :focus-visible { outline-color: var(--cinnabar); }
-.sheet ::selection { background: rgba(154, 42, 39, 0.22); color: var(--ink); }
+/* 内沿的暗压线凹槽 */
+.archival-folio-shell::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--folio) - 7px);
+  border: 1px solid rgba(0, 0, 0, 0.62);
+  box-shadow: 0 1px 0 rgba(255, 236, 200, 0.05), inset 0 1px 0 rgba(255, 236, 200, 0.04);
+  pointer-events: none;
+}
+
+.folio-corner {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  background: var(--folio-corner) 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.folio-corner.tl { top: -1px; left: -1px; }
+.folio-corner.tr { top: -1px; right: -1px; transform: scaleX(-1); }
+.folio-corner.bl { bottom: -1px; left: -1px; transform: scaleY(-1); }
+.folio-corner.br { bottom: -1px; right: -1px; transform: scale(-1, -1); }
+
+/* ---------- 第 2 层：错落叠压的旧纸 ---------- */
+.folio-well {
+  position: relative;
+  overflow: hidden;
+  padding: 12px;
+  background: #0C0A08;
+  box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.95);
+}
+
+.under-sheet {
+  position: absolute;
+  background-color: #B5A27B;
+  background-image: var(--paper-mottle), radial-gradient(ellipse 75% 65% at 50% 45%, transparent 45%, rgba(58, 38, 14, 0.42) 100%);
+  background-size: 512px 512px, 100% 100%;
+  background-blend-mode: multiply, normal;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.7), 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+.under-sheet-1 { inset: 5px; transform: rotate(-0.65deg); }
+.under-sheet-2 { inset: 2px; transform: rotate(0.45deg); background-color: #A28F69; }
+
+/* ---------- 第 3 层：主纸页 ---------- */
+.sheet {
+  position: relative;
+  z-index: 2;
+}
+
+/* 纸张实体：只有这一层过纸边滤镜，正文不受影响 */
+.paper-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  filter: url(#paper-edge) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.5));
+}
+
+.paper-body {
+  position: absolute;
+  inset: 0;
+  background-color: var(--paper-edge);
+  /* 自上而下：霉点、茶渍水渍光环、折痕、斑驳、细颗粒、受光渐变。
+     background 简写不接受混合模式，所以各层用长写列出，再由 background-blend-mode 逐层压进纸面 */
+  background-image:
+    radial-gradient(circle at 13.5% 21%, rgba(98, 62, 26, 0.3) 0 1.2px, rgba(98, 62, 26, 0.09) 2.6px, transparent 4.5px),
+    radial-gradient(circle at 27% 9%, rgba(98, 62, 26, 0.22) 0 0.9px, rgba(98, 62, 26, 0.07) 2px, transparent 3.5px),
+    radial-gradient(circle at 64% 6.5%, rgba(98, 62, 26, 0.28) 0 1.4px, rgba(98, 62, 26, 0.08) 3px, transparent 5px),
+    radial-gradient(circle at 88% 31%, rgba(98, 62, 26, 0.23) 0 1px, rgba(98, 62, 26, 0.07) 2.2px, transparent 4px),
+    radial-gradient(circle at 6% 47%, rgba(98, 62, 26, 0.28) 0 1.6px, rgba(98, 62, 26, 0.08) 3.2px, transparent 5.5px),
+    radial-gradient(circle at 41% 52%, rgba(98, 62, 26, 0.2) 0 0.9px, rgba(98, 62, 26, 0.06) 2px, transparent 3.5px),
+    radial-gradient(circle at 73% 61%, rgba(98, 62, 26, 0.26) 0 1.3px, rgba(98, 62, 26, 0.08) 2.8px, transparent 4.8px),
+    radial-gradient(circle at 19% 77%, rgba(98, 62, 26, 0.23) 0 1.1px, rgba(98, 62, 26, 0.07) 2.4px, transparent 4.2px),
+    radial-gradient(circle at 55% 88%, rgba(98, 62, 26, 0.28) 0 1.5px, rgba(98, 62, 26, 0.08) 3px, transparent 5px),
+    radial-gradient(circle at 92% 84%, rgba(98, 62, 26, 0.2) 0 0.9px, rgba(98, 62, 26, 0.06) 2px, transparent 3.5px),
+    radial-gradient(ellipse 150px 112px at 81% 13%, transparent 0 63%, rgba(110, 76, 34, 0.09) 67%, rgba(110, 76, 34, 0.04) 73%, transparent 80%),
+    radial-gradient(ellipse 118px 96px at 84% 15%, transparent 0 60%, rgba(110, 76, 34, 0.065) 66%, transparent 76%),
+    radial-gradient(ellipse 96px 130px at 9% 58%, transparent 0 62%, rgba(110, 76, 34, 0.07) 67%, rgba(110, 76, 34, 0.03) 73%, transparent 80%),
+    radial-gradient(ellipse 80px 64px at 12% 55%, transparent 0 58%, rgba(110, 76, 34, 0.055) 65%, transparent 75%),
+    radial-gradient(ellipse 170px 120px at 70% 93%, transparent 0 64%, rgba(110, 76, 34, 0.07) 68%, rgba(110, 76, 34, 0.03) 74%, transparent 81%),
+    radial-gradient(ellipse 110px 80px at 24% 33%, rgba(110, 76, 34, 0.03) 0 55%, rgba(110, 76, 34, 0.055) 68%, transparent 80%),
+    var(--crease),
+    linear-gradient(90deg, transparent calc(50% - 6px), rgba(58, 38, 18, 0.035) calc(50% - 2px), rgba(48, 30, 14, 0.085) 50%, rgba(255, 250, 236, 0.09) calc(50% + 1px), transparent calc(50% + 7px)),
+    var(--paper-mottle),
+    var(--paper-grain),
+    radial-gradient(ellipse 50% 1300px at 50% 0%, var(--paper-lit) 0%, var(--paper-edge) 100%);
+  background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 38%, 0 0, 0 0, 0 0, 0 0;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 16px, 100% 100%, 512px 512px, 256px 256px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, no-repeat, repeat, repeat, repeat, repeat;
+  background-blend-mode: multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, multiply, normal, normal, multiply, multiply, normal;
+  box-shadow: inset 0 0 70px rgba(45, 28, 12, 0.38), inset 0 0 16px rgba(45, 28, 12, 0.28);
+  /* 两处极小的撕裂缺口与一个磨圆的纸角 */
+  clip-path: polygon(0 0, 70.2% 0, 70.5% 0.35%, 70.9% 0.15%, 71.3% 0.45%, 71.7% 0, 100% 0, 100% 33.2%, 99.55% 33.5%, 99.75% 33.9%, 99.4% 34.3%, 99.7% 34.7%, 100% 35.1%, 100% 100%, 1.1% 100%, 0.5% 99.9%, 0 99.6%);
+}
+
+.paper-content {
+  position: relative;
+  z-index: 2;
+  padding: var(--sheet-t) var(--sheet-x) var(--sheet-b);
+  color: var(--ink);
+}
+
+.paper-content :focus-visible { outline-color: var(--cinnabar); }
+.paper-content ::selection { background: rgba(154, 42, 39, 0.22); color: var(--ink); }
 
 /* ---------- 报头 ---------- */
 .yinshou {
@@ -86,28 +205,33 @@
 
 .baotou-meta { margin: 0.75rem 0 0; }
 
-/* 报耳：贴在报头上的一张纸条，略歪，带一小截纸胶带；底色与投影都压暗，融进暗室光影 */
+/* 报耳：贴在报头上的一张纸条，略歪；底色与投影都压暗，融进暗室光影 */
 .baoer {
   grid-column: 2;
   position: relative;
   margin: 0.375rem 0 0;
   padding: 0.625rem 0.75rem 0.75rem;
-  background: linear-gradient(180deg, #D5C8AB, #C9BC9E);
+  background: linear-gradient(180deg, #D3C5A6, #C6B897);
   box-shadow: 0 1px 1px rgba(20, 14, 6, 0.3), 0 8px 18px rgba(20, 14, 6, 0.22);
   transform: rotate(-1.2deg);
   font-size: 0.875rem;
   line-height: 1.7;
 }
 
+/* 胶带：半透明氧化泛黄，两端是撕开的锯齿 */
 .baoer::before {
   content: '';
   position: absolute;
-  top: -0.5rem;
+  top: -0.5625rem;
   left: 50%;
-  width: 3.5rem;
-  height: 1.125rem;
-  margin-left: -1.75rem;
-  background: rgba(138, 116, 74, 0.6);
+  width: 3.75rem;
+  height: 1.25rem;
+  margin-left: -1.875rem;
+  background:
+    linear-gradient(180deg, rgba(255, 240, 200, 0.2), transparent 32%),
+    linear-gradient(180deg, rgba(204, 168, 94, 0.56), rgba(166, 128, 60, 0.5));
+  clip-path: polygon(0 0, 100% 0, 100% 16%, 94.5% 25%, 100% 33%, 94.5% 42%, 100% 50%, 94.5% 58%, 100% 67%, 94.5% 75%, 100% 84%, 100% 100%, 0 100%, 0 84%, 5.5% 75%, 0 67%, 5.5% 58%, 0 50%, 5.5% 42%, 0 33%, 5.5% 25%, 0 16%);
+  mix-blend-mode: multiply;
   transform: rotate(-2deg);
 }
 
@@ -131,7 +255,23 @@
 
 .diantou { grid-column: 1 / -1; margin: 0; }
 
-/* 报眉（目录） */
+/* 报眉（目录）与启事栏：顶上一道磨损的双线 */
+.baomei,
+.qishi {
+  position: relative;
+  padding-top: 0.875rem;
+}
+
+.baomei::before,
+.qishi::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--rule);
+  background: var(--rule-ink) top / 100% 1.5px no-repeat, var(--rule-brass) left top 3px / 100% 0.5px no-repeat;
+  filter: url(#ink-worn-line);
+}
+
 .baomei {
   grid-column: 1 / -1;
   margin: 0.25rem 0 0;
@@ -139,8 +279,6 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.25rem 1.25rem;
-  padding-top: 0.875rem;
-  background: var(--rule-ink) top / 100% 1.5px no-repeat, var(--rule-brass) left top 3px / 100% 0.5px no-repeat;
   font-size: 0.8125rem;
 }
 
@@ -172,6 +310,7 @@
   background:
     linear-gradient(90deg, var(--ink) 0 calc(50% - 60px), transparent calc(50% - 60px) calc(50% + 60px), var(--ink) calc(50% + 60px)) top / 100% 1.5px no-repeat,
     linear-gradient(90deg, var(--brass-line) 0 calc(50% - 60px), transparent calc(50% - 60px) calc(50% + 60px), var(--brass-line) calc(50% + 60px)) bottom / 100% 0.5px no-repeat;
+  filter: url(#ink-worn-line);
 }
 
 .rule svg {
@@ -199,7 +338,7 @@
   padding: var(--text-y) var(--text-x);
 }
 
-/* 正文线框：九宫格切图，墨线在外、黄铜细线在内 */
+/* 正文线框：九宫格切图，墨线在外、黄铜细线在内；过一遍磨损滤镜 */
 .banxin-text::before {
   content: '';
   position: absolute;
@@ -207,6 +346,7 @@
   border: var(--frame) solid transparent;
   border-image: var(--deco-frame) 20 / var(--frame);
   pointer-events: none;
+  filter: url(#ink-worn);
 }
 
 .banxin :where(p) {
@@ -224,16 +364,17 @@
 .banxin :where(h2) { font-size: 1.5rem; }
 .banxin :where(h3) { font-size: 1.25rem; }
 
-/* 二级标题前的小菱形锚点 */
+/* 二级标题前的节次标记：一道粗细双线的短横，带印刷粗粝感 */
 .banxin :where(h2)::before {
   content: '';
   display: inline-block;
-  width: 0.4em;
-  height: 0.4em;
-  margin-right: 0.6em;
-  border: 1.5px solid var(--ink);
-  background: linear-gradient(var(--brass-line), var(--brass-line)) center / 40% 40% no-repeat;
-  transform: translateY(-0.14em) rotate(45deg);
+  width: 1.5em;
+  height: 5px;
+  margin-right: 0.65em;
+  background: var(--rule-ink) top / 100% 2px no-repeat, var(--rule-brass) left top 3.5px / 100% 0.5px no-repeat;
+  opacity: 0.8;
+  transform: translateY(-0.2em);
+  filter: url(#ink-worn-line);
 }
 
 .banxin :where(ul, ol) {
@@ -290,10 +431,24 @@
 
 .banxin :where(pre, code, kbd, samp) { font-family: var(--font-mono); }
 
+/* 代码块：深烟灰底、磨损细边、轻微内凹，色调压向旧纸与暗墨 */
 .banxin :where(pre) {
+  position: relative;
   font-size: 0.875em;
-  line-height: 1.6;
-  border: 1px solid rgba(140, 111, 66, 0.5);
+  line-height: 1.65;
+  background-color: #26221E !important;
+  color: #D9D0C0 !important;
+  filter: sepia(0.32) saturate(0.8);
+}
+
+.banxin :where(pre)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(18, 14, 10, 0.85);
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(0, 0, 0, 0.38), 0 1px 0 rgba(255, 248, 230, 0.22);
+  pointer-events: none;
+  filter: url(#ink-worn);
 }
 
 .banxin :where(:not(pre)) > code {
@@ -320,7 +475,7 @@
 
 .dixian { grid-column: 1 / -1; margin: 0; }
 
-/* 钤印：朱砂印泥用 multiply 渗进纸里 */
+/* 钤印：朱砂印泥过一遍缺墨与洇开滤镜，再用 multiply 渗进纸里 */
 .qianyin {
   grid-column: 2;
   width: var(--seal-size);
@@ -330,13 +485,15 @@
   border: 2.5px solid var(--cinnabar);
   outline: 1px solid var(--cinnabar);
   outline-offset: -6px;
-  border-radius: 2px;
+  border-radius: 3px;
   color: var(--cinnabar);
   font-size: 1.5rem;
   font-weight: 900;
   line-height: 1;
   transform: rotate(-2deg);
+  filter: url(#seal-ink);
   mix-blend-mode: multiply;
+  opacity: 0.92;
 }
 
 /* 启事栏 */
@@ -346,8 +503,6 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.25rem 1.25rem;
-  padding-top: 0.875rem;
-  background: var(--rule-ink) top / 100% 1.5px no-repeat, var(--rule-brass) left top 3px / 100% 0.5px no-repeat;
   font-size: 0.8125rem;
 }
 
@@ -383,17 +538,23 @@
   }
 }
 
-/* 窄屏：纸边与线框留白收窄，报头区折行 */
+/* 窄屏：硬壳收薄到 10px，纸边与线框留白收窄，报头区折行；正文仍保持每行 17 字以上 */
 @media (max-width: 767px) {
   .clipping {
-    --sheet-x: 1.25rem;
-    --sheet-t: 1.5rem;
-    --sheet-b: 2rem;
-    --text-x: 1.5rem;
-    --text-y: 1.75rem;
+    --folio: 10px;
+    --sheet-x: 1rem;
+    --sheet-t: 1.25rem;
+    --sheet-b: 1.5rem;
+    --text-x: 1.125rem;
+    --text-y: 1.5rem;
     --banxin-size: 1rem;
     --seal-size: 3.5rem;
   }
+
+  .folio-well { padding: 4px; }
+  .folio-corner { width: 24px; height: 24px; }
+  .under-sheet-1 { inset: 1px; }
+  .under-sheet-2 { inset: 0; }
 
   .yinshou { grid-template-columns: minmax(0, 1fr); }
   .baoer { grid-column: 1; }

@@ -28,8 +28,13 @@
 
   --measure: 42rem;
 
-  /* 纸纤维：横向细丝（SVG feTurbulence，320px 平铺） */
-  --fiber: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04 1.2' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.23 0 0 0 0 0.16 0 0 0 0 0.08 1.2 0 0 0 -0.45'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3C/svg%3E");
+  /* 纸面：各向同性的细颗粒与低频斑驳（SVG feTurbulence） */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.14 0 0 0 0 0.07 0.4 0 0 0 -0.12'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
+  --paper-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011' numOctaves='3' seed='21' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.26 0 0 0 0 0.17 0 0 0 0 0.08 0.45 0 0 0 -0.16'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23m)'/%3E%3C/svg%3E");
+  /* 硬壳夹板的粗糙噪点 */
+  --shell-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.86 0 0 0 0 0.78 0 0 0 0 0.66 1.6 0 0 0 -0.62'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23s)'/%3E%3C/svg%3E");
+  /* 暗室桌面的旧木纹 */
+  --desk-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='d' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0.2' numOctaves='4' seed='14' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.46 0 0 0 0 0.32 0 0 0 0 0.18 2.2 0 0 0 -0.6'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23d)'/%3E%3C/svg%3E");
   /* 胶片颗粒：中灰噪点（SVG feTurbulence，256px 平铺） */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 1.2 1.2 1.2 0 -1.3'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
 }
@@ -48,6 +53,33 @@ body {
   color: var(--text);
   font-family: var(--font-serif);
   line-height: 1.8;
+}
+
+/* ---------- 第 0 层：案头 ---------- */
+/* 垫板暗纹与桌面木纹固定在背景里，垫在所有内容之下 */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-mat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.13;
+}
+
+.ambient-mat :where(circle, ellipse, line, path) { vector-effect: non-scaling-stroke; }
+
+.ambient-grain {
+  position: absolute;
+  inset: 0;
+  background: var(--desk-grain) 0 0 / 512px 512px;
+  opacity: 0.055;
 }
 
 /* 顶置暖钨丝台灯光锥：固定在视口顶部，照着导航与纸页上半部 */
@@ -72,7 +104,52 @@ body::after {
   opacity: 0.07;
 }
 
-/* 文章页：剪报比常规版心宽，导航、评论与页脚仍按常规版心居中 */
+/* 暗室微尘：暖光锥里 22 颗极小的尘埃，缓慢漂移、呼吸明暗 */
+.dust {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100vh;
+  z-index: 1001;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dust i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #EBD3A4;
+  opacity: var(--o);
+  animation: dust-float var(--d) ease-in-out var(--t) infinite alternate;
+}
+
+@keyframes dust-float {
+  0% {
+    transform: translate(0, 0);
+    opacity: calc(var(--o) * 0.3);
+  }
+  30% {
+    transform: translate(var(--dx1), var(--dy1));
+    opacity: var(--o);
+  }
+  65% {
+    transform: translate(var(--dx2), var(--dy2));
+    opacity: calc(var(--o) * 0.45);
+  }
+  100% {
+    transform: translate(var(--dx3), var(--dy3));
+    opacity: calc(var(--o) * 0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dust i { animation: none; }
+}
+
+/* 文章页：档案夹比常规版心宽，导航、评论与页脚仍按常规版心居中 */
 body.wide { max-width: 56rem; }
 
 body.wide > .site-nav,
